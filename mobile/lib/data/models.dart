@@ -45,6 +45,25 @@ class UserProfile {
   final String phone;
 
   String get firstName => name.split(' ').first;
+
+  /// « Mariam Traoré » -> « Mariam T. »
+  String get shortName {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    return parts.length > 1 ? '${parts.first} ${parts.last[0]}.' : parts.first;
+  }
+
+  /// « Mariam Traoré » -> « MT »
+  String get initials {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    final a = parts.first[0];
+    return (parts.length > 1 ? a + parts.last[0] : a).toUpperCase();
+  }
+
+  /// Numéro masqué : « +223 •• •• 00 00 ».
+  String get maskedPhone {
+    final tail = phone.length >= 4 ? phone.substring(phone.length - 4) : phone;
+    return '+223 •• •• ${tail.substring(0, tail.length ~/ 2)} ${tail.substring(tail.length ~/ 2)}';
+  }
 }
 
 class Landmark {
