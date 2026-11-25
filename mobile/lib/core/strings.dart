@@ -39,6 +39,9 @@ abstract final class S {
   static const resendCode = 'Renvoyer le code';
   static const getHelp = "Obtenir de l'aide";
   static const verifyContinue = 'Vérifier et continuer';
+  static const codeResent = 'Code renvoyé par SMS.';
+  static const helpSoon = "L'aide arrive bientôt.";
+  static const codeWrong = 'Code incorrect. Réessayez.';
 
   // Onglets
   static const tabHome = 'Accueil';
