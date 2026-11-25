@@ -1,7 +1,285 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class HomeScreen extends StatelessWidget {
+import '../../core/strings.dart';
+import '../../core/theme/theme.dart';
+import '../../core/widgets/async_view.dart';
+import '../../data/models.dart';
+import '../../data/providers.dart';
+import 'map_preview.dart';
+
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
   @override
-  Widget build(BuildContext context) => const Scaffold();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  String? _destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = ref.watch(profileProvider);
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _Header(name: profile.value?.firstName),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Stack(
+                  children: [
+                    const MapPreview(),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 191),
+                      child: _TripCard(
+                        destination: _destination,
+                        onPick: (l) => setState(() => _destination = l.name),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.name});
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.pagePadding,
+        10,
+        AppDimens.pagePadding,
+        10,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(S.hello, style: AppText.labelMuted),
+                Text(name ?? ' ', style: AppText.heading),
+              ],
+            ),
+          ),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: const BoxDecoration(
+              color: AppColors.chip,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.person_outline,
+              size: 20,
+              color: AppColors.navy,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TripCard extends ConsumerWidget {
+  const _TripCard({required this.destination, required this.onPick});
+  final String? destination;
+  final ValueChanged<Landmark> onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final landmarks = ref.watch(landmarksProvider);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.pagePadding,
+        22,
+        AppDimens.pagePadding,
+        20,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [BoxShadow(color: Color(0x14003366), blurRadius: 14)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(S.newTrip, style: AppText.eyebrow),
+          const SizedBox(height: 6),
+          Text(S.whereTo, style: AppText.titleMedium),
+          const SizedBox(height: 16),
+          _RouteBox(destination: destination),
+          const SizedBox(height: 18),
+          Text(S.popularDestinations, style: AppText.eyebrowMuted),
+          const SizedBox(height: 10),
+          AsyncView<List<Landmark>>(
+            value: landmarks,
+            onRetry: () => ref.invalidate(landmarksProvider),
+            builder: (list) => SizedBox(
+              height: 40,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (_, i) =>
+                    _LandmarkChip(landmark: list[i], onTap: onPick),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          InkWell(
+            onTap: () {},
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.near_me_outlined,
+                    size: 15,
+                    color: AppColors.navy,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      S.recenter,
+                      style: AppText.label.copyWith(color: AppColors.navy),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RouteBox extends StatelessWidget {
+  const _RouteBox({required this.destination});
+  final String? destination;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppDimens.radiusField),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.navy, width: 2.5),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(S.departure, style: AppText.small),
+                    const SizedBox(height: 2),
+                    Text(
+                      S.myPosition,
+                      style: AppText.heading.copyWith(fontSize: 15),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 5, top: 4, bottom: 4),
+              child: Container(width: 1.5, height: 14, color: AppColors.border),
+            ),
+          ),
+          Row(
+            children: [
+              const Icon(
+                Icons.place_outlined,
+                size: 16,
+                color: AppColors.orange,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(S.destination, style: AppText.small),
+                    const SizedBox(height: 2),
+                    Text(
+                      destination ?? S.chooseDestination,
+                      style: destination == null
+                          ? AppText.body.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            )
+                          : AppText.heading.copyWith(fontSize: 15),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LandmarkChip extends StatelessWidget {
+  const _LandmarkChip({required this.landmark, required this.onTap});
+  final Landmark landmark;
+  final ValueChanged<Landmark> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.chip,
+      borderRadius: BorderRadius.circular(AppDimens.radiusChip),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppDimens.radiusChip),
+        onTap: () => onTap(landmark),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Center(
+            child: Text(
+              landmark.name,
+              style: AppText.label.copyWith(fontSize: 13),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

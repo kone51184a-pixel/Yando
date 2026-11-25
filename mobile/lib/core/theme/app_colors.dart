@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 abstract final class AppColors {
   static const navy = Color(0xFF003366);
   static const orange = Color(0xFFFF6B00);
+  static const shadowNavy = Color(0x33003366);
+  static const shadowSoft = Color(0x14003366);
+  static const shadowOrange = Color(0x33FF6B00);
+  static const mapLabelBg = Color(0xCCFFFFFF);
   static const orangeOnNavy = Color(0xFFFF8A3D);
   static const orangeDisabled = Color(0x4DFF6B00); // ~30 %
   static const background = Color(0xFFF4F7F8);

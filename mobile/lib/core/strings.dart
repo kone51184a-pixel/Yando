@@ -58,6 +58,7 @@ abstract final class S {
   static const chooseDestination = 'Choisir un lieu à Bamako';
   static const popularDestinations = 'DESTINATIONS POPULAIRES';
   static const recenter = 'Recentrer sur ma position';
+  static const mapLabels = ['Hamdallaye', 'Centre-ville', 'Badalabougou'];
 
   // Mes courses
   static const myRides = 'Mes courses';
