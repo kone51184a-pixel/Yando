@@ -1,0 +1,88 @@
+/// Tous les textes de l'app (français). Prévu pour une traduction plus tard :
+/// aucun texte en dur dans les widgets.
+abstract final class S {
+  // Commun
+  static const appNameYando = 'YANDO';
+  static const appNameExpress = 'EXPRESS';
+  static const retry = 'Réessayer';
+  static const loading = 'Chargement…';
+  static const errorGeneric =
+      'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
+  static const errorNetwork =
+      'Connexion trop faible. Vérifiez votre réseau et réessayez.';
+  static const currency = 'FCFA';
+
+  // Intro
+  static const introEyebrow = 'BAMAKO À PORTÉE DE MAIN';
+  static const introTitle = 'Votre ville,\nplus proche.';
+  static const introSubtitle =
+      'Commandez un trajet fiable en quelques instants, partout dans Bamako.';
+  static const introChips = ['Simple', 'Local', 'Sécurisé'];
+  static const login = 'Se connecter';
+  static const accessDemo = 'Accéder à la démo';
+
+  // Connexion téléphone
+  static const loginEyebrow = 'CONNEXION PASSAGER';
+  static const loginTitle = 'Bienvenue chez Yando Express';
+  static const loginSubtitle =
+      'Saisissez votre numéro pour recevoir un code de vérification par SMS.';
+  static const phoneLabel = 'Numéro de téléphone';
+  static const phonePrefix = '+223';
+  static const phoneHint = '00 00 00 00';
+  static const receiveCode = 'Recevoir le code';
+  static const continueDemo = 'Continuer avec le compte démo';
+
+  // Vérification
+  static const verifyTitle = 'Vérifiez votre numéro';
+  static const verifySubtitle = 'Saisissez le code reçu par SMS.';
+  static const noSms = "Vous n'avez pas reçu le SMS ?";
+  static const resendCode = 'Renvoyer le code';
+  static const getHelp = "Obtenir de l'aide";
+  static const verifyContinue = 'Vérifier et continuer';
+
+  // Onglets
+  static const tabHome = 'Accueil';
+  static const tabRides = 'Courses';
+  static const tabProfile = 'Profil';
+
+  // Accueil
+  static const hello = 'Bonjour,';
+  static const newTrip = 'NOUVEAU TRAJET';
+  static const whereTo = 'Où allez-vous ?';
+  static const departure = 'Départ';
+  static const myPosition = 'Ma position actuelle';
+  static const destination = 'Destination';
+  static const chooseDestination = 'Choisir un lieu à Bamako';
+  static const popularDestinations = 'DESTINATIONS POPULAIRES';
+  static const recenter = 'Recentrer sur ma position';
+
+  // Mes courses
+  static const myRides = 'Mes courses';
+  static const thisMonth = 'CE MOIS-CI';
+  static const history = 'Historique';
+  static const statusCompleted = 'Terminée';
+  static const statusCancelled = 'Annulée';
+  static const noRides = "Vous n'avez pas encore de course.";
+  static String ridesCount(int n) => n > 1 ? '$n courses' : '$n course';
+
+  // Détail
+  static const rideDetail = 'DÉTAIL DE LA COURSE';
+  static const category = 'Catégorie';
+  static const to = 'vers';
+  static const amount = 'Montant';
+  static const viewReceipt = 'Consulter le reçu';
+  static const today = "Aujourd'hui";
+
+  // Profil
+  static const myProfile = 'Mon profil';
+  static const edit = 'Modifier';
+  static const information = 'INFORMATIONS';
+  static const phone = 'Téléphone';
+  static const language = 'Langue';
+  static const languageFrench = 'Français';
+  static const settings = 'PARAMÈTRES';
+  static const notifications = 'Notifications';
+  static const notificationsHint = 'Recevoir les alertes de vos courses';
+  static const security = 'Sécurité et confidentialité';
+  static const logout = 'Se déconnecter';
+}
