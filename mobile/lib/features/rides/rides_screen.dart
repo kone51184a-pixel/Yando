@@ -8,6 +8,7 @@ import '../../core/widgets/async_view.dart';
 import '../../core/widgets/yando_logo.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import 'ride_detail_sheet.dart';
 
 class RidesScreen extends ConsumerWidget {
   const RidesScreen({super.key});
@@ -64,7 +65,10 @@ class RidesScreen extends ConsumerWidget {
                     : Column(
                         children: [
                           for (final r in list) ...[
-                            RideCard(ride: r, onTap: () {}),
+                            RideCard(
+                              ride: r,
+                              onTap: () => showRideDetail(context, r),
+                            ),
                             const SizedBox(height: 12),
                           ],
                         ],

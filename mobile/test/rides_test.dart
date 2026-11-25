@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yando_passager/core/format.dart';
 import 'package:yando_passager/core/strings.dart';
@@ -39,5 +40,31 @@ void main() {
     expect(find.text(S.statusCancelled), findsOneWidget);
     expect(find.textContaining('PROTOTYPE'), findsNothing);
     expect(find.textContaining('état vide'), findsNothing);
+  });
+
+  testWidgets('Détail : feuille du bas avec catégorie, trajet, montant', (
+    tester,
+  ) async {
+    await pumpApp(tester, signedIn: true);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text(S.tabRides));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ACI 2000 → Badalabougou'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.rideDetail), findsOneWidget);
+    expect(find.text(S.category), findsOneWidget);
+    expect(find.text('Standard'), findsWidgets);
+    expect(find.text('ACI 2000'), findsOneWidget);
+    expect(find.text(S.to), findsOneWidget);
+    expect(find.text('Badalabougou'), findsOneWidget);
+    expect(find.text(S.amount), findsOneWidget);
+    expect(find.text(S.viewReceipt), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.text(S.rideDetail), findsNothing);
   });
 }
