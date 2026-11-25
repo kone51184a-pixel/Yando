@@ -35,6 +35,12 @@ export const dispatchRide = onDocumentCreated(
       // Le chauffeur doit être validé et libre.
       const driverSnap = await db.doc(`drivers/${candidate.driverId}`).get();
       if (driverSnap.get("status") !== "approved" || driverSnap.get("currentRideId")) continue;
+      // La gamme vient du dossier validé par l'admin, pas de la position envoyée par le téléphone.
+      if (driverSnap.get("vehicleClass") !== vehicleClass) continue;
+      // Commission impayée trop élevée : plus de course tant qu'elle n'est pas réglée.
+      if (config.maxCommissionDue > 0 && ((driverSnap.get("commissionDue") as number | undefined) ?? 0) >= config.maxCommissionDue) {
+        continue;
+      }
 
       const expiresAt = Timestamp.fromMillis(Date.now() + config.offerTimeoutSeconds * 1000);
       const stillSearching = await db.runTransaction(async (t) => {

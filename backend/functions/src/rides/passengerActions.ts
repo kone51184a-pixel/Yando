@@ -5,6 +5,8 @@ import { getAppConfig } from "../shared/config";
 import { db, rtdb } from "../shared/firebase";
 import { notify } from "../shared/notify";
 import { ACTIVE_STATUSES, RideStatus } from "../shared/types";
+import { stopTracking } from "../matching/tracking";
+import { rateLimit } from "../shared/rateLimit";
 import { parseRideId, requireAuth } from "../shared/validate";
 
 /**
@@ -54,11 +56,13 @@ export const cancelRide = onCall(async (request) => {
     }
     return {
       cancellationFee,
+      driverId: (ride.driverId as string | null) ?? null,
       notifyTarget: byPassenger ? (ride.driverId as string | null) : (ride.passengerId as string),
       byPassenger,
     };
   });
 
+  await stopTracking(result.driverId);
   if (result.notifyTarget) {
     await notify(result.byPassenger ? "drivers" : "users", result.notifyTarget, { type: "ride_cancelled", rideId });
   }
@@ -91,9 +95,11 @@ export const rateRide = onCall(async (request) => {
     t.update(rideRef, { rating: { stars, comment }, tip, updatedAt: FieldValue.serverTimestamp() });
     t.update(driverRef, { ratingSum: FieldValue.increment(stars), ratingCount: FieldValue.increment(1) });
     if (tip > 0) {
+      // Le pourboire est suivi à part ("tips") : il ne fait pas partie des gains de la course
+      // ni de la commission, et il n'est pas encore payé tant que la méthode de paiement n'a pas confirmé.
       t.update(db.doc(`payments/${rideId}`), { tip });
       const day = new Date().toISOString().slice(0, 10);
-      t.set(driverRef.collection("dailyStats").doc(day), { earnings: FieldValue.increment(tip) }, { merge: true });
+      t.set(driverRef.collection("dailyStats").doc(day), { tips: FieldValue.increment(tip) }, { merge: true });
     }
   });
   return { ok: true };
@@ -104,12 +110,17 @@ export const createShareLink = onCall(async (request) => {
   const uid = requireAuth(request);
   const rideId = parseRideId((request.data as { rideId?: unknown })?.rideId);
   const rideRef = db.doc(`rides/${rideId}`);
+  await rateLimit(uid, "createShareLink", 10, 3600);
   const ride = (await rideRef.get()).data();
   if (!ride || ride.passengerId !== uid) throw new HttpsError("permission-denied", "Ce n'est pas votre course.");
   if (!ACTIVE_STATUSES.includes(ride.status)) throw new HttpsError("failed-precondition", "Course terminée.");
 
-  const token = (ride.shareToken as string | undefined) ?? randomBytes(16).toString("hex");
-  if (!ride.shareToken) await rideRef.update({ shareToken: token });
+  // Le jeton est dans une collection à part (shareLinks) et non dans la course :
+  // un chauffeur à qui on propose la course peut lire la course, il ne doit pas voir le lien de suivi.
+  const existing = await db.collection("shareLinks").where("rideId", "==", rideId).limit(1).get();
+  if (!existing.empty) return { token: existing.docs[0].id };
+  const token = randomBytes(16).toString("hex");
+  await db.doc(`shareLinks/${token}`).set({ rideId, passengerId: uid, createdAt: FieldValue.serverTimestamp() });
   return { token };
 });
 
@@ -123,8 +134,8 @@ export const sharedTrip = onRequest({ cors: true }, async (req, res) => {
     res.status(400).json({ error: "Lien invalide." });
     return;
   }
-  const q = await db.collection("rides").where("shareToken", "==", token).limit(1).get();
-  const ride = q.docs[0]?.data();
+  const link = await db.doc(`shareLinks/${token}`).get();
+  const ride = link.exists ? (await db.doc(`rides/${link.get("rideId")}`).get()).data() : undefined;
   if (!ride || !ACTIVE_STATUSES.includes(ride.status)) {
     res.status(404).json({ error: "Course terminée ou introuvable." });
     return;

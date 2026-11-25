@@ -50,6 +50,10 @@ export interface AppConfig {
   offerTimeoutSeconds: number; // temps laissé au chauffeur pour accepter
   searchRadiusKm: number; // rayon de recherche des chauffeurs
   maxOffers: number; // nombre de chauffeurs sollicités avant "no_driver"
+  mobileMoneyEnabled: boolean; // false tant que Orange/Moov Money ne sont pas branchés
+  maxCommissionDue: number; // FCFA de commission impayée au-delà desquels un chauffeur ne reçoit plus de course (0 = pas de limite)
+  minRideSeconds: number; // une course plus courte est signalée à l'admin (flag "too_short")
+  stuckRideHours: number; // une course active sans activité depuis ce délai est clôturée automatiquement
 }
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
@@ -60,6 +64,10 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   offerTimeoutSeconds: 15,
   searchRadiusKm: 5,
   maxOffers: 5,
+  mobileMoneyEnabled: false,
+  maxCommissionDue: 0,
+  minRideSeconds: 60,
+  stuckRideHours: 4,
 };
 
 export type OfferResult = "accepted" | "declined" | "timeout" | "cancelled";

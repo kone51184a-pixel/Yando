@@ -6,6 +6,7 @@ import { getRoute } from "../pricing/route";
 import { getAllPricing, getAppConfig } from "../shared/config";
 import { db } from "../shared/firebase";
 import { ACTIVE_STATUSES } from "../shared/types";
+import { rateLimit } from "../shared/rateLimit";
 import { parsePaymentMethod, parsePlace, parseVehicleClass, requireAuth } from "../shared/validate";
 
 /**
@@ -22,6 +23,7 @@ export const createRide = onCall(async (request) => {
   const dropoff = parsePlace(data.dropoff, "dropoff");
   const vehicleClass = parseVehicleClass(data.vehicleClass);
   const paymentMethod = parsePaymentMethod(data.paymentMethod);
+  await rateLimit(uid, "createRide", 6, 600); // 6 commandes max par tranche de 10 minutes
   const promoCode =
     typeof data.promoCode === "string" && data.promoCode.trim() ? data.promoCode.trim().toUpperCase() : null;
 
@@ -31,6 +33,10 @@ export const createRide = onCall(async (request) => {
     getAllPricing(),
     db.doc(`users/${uid}`).get(),
   ]);
+  if (paymentMethod !== "cash" && !config.mobileMoneyEnabled) {
+    throw new HttpsError("failed-precondition", "Le paiement Mobile Money n'est pas encore disponible. Payez en espèces.");
+  }
+  const feesDue = Math.max(0, Number(userSnap.get("pendingFees")) || 0); // frais d'annulation à régler avec cette course
   const surge = clampSurge(config.surge);
   const fareBeforePromo = computeFare(pricing[vehicleClass], route.distanceKm, route.durationMin, surge);
   const pin = String(randomInt(0, 10000)).padStart(4, "0");
@@ -73,7 +79,7 @@ export const createRide = onCall(async (request) => {
     // 3. La course.
     t.set(rideRef, {
       passengerId: uid,
-      passengerName: (userSnap.get("name") as string | undefined) ?? "Passager",
+      passengerName: String(userSnap.get("name") ?? "Passager").slice(0, 80),
       pickup,
       dropoff,
       vehicleClass,
@@ -86,6 +92,7 @@ export const createRide = onCall(async (request) => {
       promoCode,
       discount,
       price,
+      feesDue,
       currency: "XOF",
       status: "searching",
       driverId: null,
@@ -103,5 +110,5 @@ export const createRide = onCall(async (request) => {
     return { price, discount };
   });
 
-  return { rideId: rideRef.id, ...result };
+  return { rideId: rideRef.id, ...result, feesDue, totalToPay: result.price + feesDue };
 });

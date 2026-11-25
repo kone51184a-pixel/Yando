@@ -162,18 +162,22 @@ describe("Signalements (reports)", () => {
   const report = { reporterId: PASSENGER, rideId: "r1", text: "Le chauffeur a pris un autre chemin", status: "open", createdAt: serverTimestamp() };
 
   test("un utilisateur crée son signalement avec le statut open", async () => {
-    await assertSucceeds(setDoc(doc(passenger(), "reports/s1"), report));
-    await assertSucceeds(setDoc(doc(passenger(), "reports/s2"), { reporterId: PASSENGER, text: "Sans course", status: "open" }));
+    await assertSucceeds(setDoc(doc(passenger(), `reports/${PASSENGER}_r1`), report));
+  });
+  test("un seul signalement par course (identifiant imposé) et seulement pour sa propre course", async () => {
+    await assertFails(setDoc(doc(passenger(), "reports/n-importe-quoi"), report));
+    await assertFails(setDoc(doc(passenger(), `reports/${PASSENGER}_r2`), { ...report, rideId: "r2" })); // course d'un autre
+    await assertFails(setDoc(doc(passenger(), `reports/${PASSENGER}_`), { reporterId: PASSENGER, text: "Sans course", status: "open" }));
   });
   test("refuse un statut autre que open à la création", async () => {
-    await assertFails(setDoc(doc(passenger(), "reports/s3"), { ...report, status: "resolved" }));
-    await assertFails(setDoc(doc(passenger(), "reports/s4"), { reporterId: PASSENGER, text: "Sans statut" }));
+    await assertFails(setDoc(doc(passenger(), `reports/${PASSENGER}_r1`), { ...report, status: "resolved" }));
+    await assertFails(setDoc(doc(passenger(), `reports/${PASSENGER}_r1`), { reporterId: PASSENGER, rideId: "r1", text: "Sans statut" }));
   });
   test("refuse les champs en trop", async () => {
-    await assertFails(setDoc(doc(passenger(), "reports/s5"), { ...report, resolvedBy: "admin-1" }));
+    await assertFails(setDoc(doc(passenger(), `reports/${PASSENGER}_r1`), { ...report, resolvedBy: "admin-1" }));
   });
   test("impossible de signaler au nom d'un autre", async () => {
-    await assertFails(setDoc(doc(other(), "reports/s6"), report));
+    await assertFails(setDoc(doc(other(), `reports/${OTHER}_r1`), report));
   });
   test("lecture : le sien ou admin ; modification : admin seulement", async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
@@ -198,7 +202,51 @@ describe("Positions GPS : lecture de la liste (carte admin)", () => {
     await assertSucceeds(list(env.authenticatedContext(ADMIN, { admin: true })));
     await assertFails(list(env.authenticatedContext(PASSENGER)));
     await assertFails(list(env.authenticatedContext(DRIVER, { driver: true })));
-    // La lecture d'une position précise reste possible pour tout utilisateur connecté.
+    // Un passager NE peut PLUS lire la position d'un chauffeur au hasard...
+    await assertFails(get(ref(env.authenticatedContext(PASSENGER).database(), `driverLocations/${DRIVER}`)));
+    // ... ni écrire lui-même l'autorisation de suivi.
+    await assertFails(set(ref(env.authenticatedContext(PASSENGER).database(), `driverTrackers/${DRIVER}`), PASSENGER));
+    // Le chauffeur lit la sienne.
+    await assertSucceeds(get(ref(env.authenticatedContext(DRIVER, { driver: true }).database(), `driverLocations/${DRIVER}`)));
+    // Une fois la course acceptée (la fonction pose driverTrackers), SON passager voit SON chauffeur, pas un autre.
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await set(ref(ctx.database(), `driverTrackers/${DRIVER}`), PASSENGER);
+    });
     await assertSucceeds(get(ref(env.authenticatedContext(PASSENGER).database(), `driverLocations/${DRIVER}`)));
+    await assertFails(get(ref(env.authenticatedContext(OTHER).database(), `driverLocations/${DRIVER}`)));
+  });
+});
+
+describe("Profil chauffeur : champs verrouillés après validation", () => {
+  test("un chauffeur validé ne change ni sa gamme, ni son véhicule, ni sa photo, ni son statut", async () => {
+    await assertFails(updateDoc(doc(driver(), `drivers/${DRIVER}`), { vehicleClass: "confort" }));
+    await assertFails(updateDoc(doc(driver(), `drivers/${DRIVER}`), { vehicle: { model: "X", color: "noir", plate: "ABC" } }));
+    await assertFails(updateDoc(doc(driver(), `drivers/${DRIVER}`), { photoUrl: "https://exemple.com/a.jpg" }));
+    await assertFails(updateDoc(doc(driver(), `drivers/${DRIVER}`), { status: "approved", commissionDue: 0 }));
+    await assertSucceeds(updateDoc(doc(driver(), `drivers/${DRIVER}`), { fcmToken: "abc" }));
+  });
+  test("un chauffeur en attente peut corriger son dossier", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `drivers/${OTHER_DRIVER}`), { name: "Ibrahim", status: "pending" });
+    });
+    await assertSucceeds(updateDoc(doc(otherDriver(), `drivers/${OTHER_DRIVER}`), { vehicle: { model: "Dacia", color: "blanc", plate: "AB123" } }));
+    await assertFails(updateDoc(doc(otherDriver(), `drivers/${OTHER_DRIVER}`), { status: "approved" }));
+  });
+  test("un passager ne peut ni se donner de frais ni mettre un nom énorme", async () => {
+    await assertFails(updateDoc(doc(passenger(), `users/${PASSENGER}`), { pendingFees: -5000 }));
+    await assertFails(updateDoc(doc(passenger(), `users/${PASSENGER}`), { name: "x".repeat(500) }));
+    await assertSucceeds(updateDoc(doc(passenger(), `users/${PASSENGER}`), { name: "Awa Koné" }));
+  });
+});
+
+describe("Commissions", () => {
+  test("lecture : l'admin ou le chauffeur concerné seulement ; écriture : personne", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "commissionPayments/c1"), { driverId: DRIVER, amount: 1000 });
+    });
+    await assertSucceeds(getDoc(doc(driver(), "commissionPayments/c1")));
+    await assertSucceeds(getDoc(doc(admin(), "commissionPayments/c1")));
+    await assertFails(getDoc(doc(otherDriver(), "commissionPayments/c1")));
+    await assertFails(setDoc(doc(driver(), "commissionPayments/c2"), { driverId: DRIVER, amount: 1 }));
   });
 });

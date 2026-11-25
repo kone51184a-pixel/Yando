@@ -5,5 +5,9 @@
   "cancelFee": 500,
   "offerTimeoutSeconds": 15,
   "searchRadiusKm": 5,
-  "maxOffers": 5
+  "maxOffers": 5,
+  "mobileMoneyEnabled": false,
+  "maxCommissionDue": 0,
+  "minRideSeconds": 60,
+  "stuckRideHours": 4
 }

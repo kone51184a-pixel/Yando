@@ -138,6 +138,15 @@ test("course complète : commande → attribution → PIN → fin → note", asy
   const driverDoc = (await adminDb.doc(`drivers/${DRIVER_ID}`).get()).data()!;
   assert.equal(driverDoc.ratingCount, 1);
   assert.equal(driverDoc.currentRideId, null);
+  // Course en espèces : le chauffeur doit reverser la commission (15 %).
+  assert.equal(driverDoc.commissionDue, Math.round(price * 0.15));
+  // Le pourboire est suivi à part, il n'entre pas dans les gains de la course.
+  const today = new Date().toISOString().slice(0, 10);
+  const stats = (await adminDb.doc(`drivers/${DRIVER_ID}/dailyStats/${today}`).get()).data()!;
+  assert.equal(stats.tips, 200);
+  assert.equal(stats.earnings, price - Math.round(price * 0.15));
+  // Le suivi du passager est coupé à la fin de la course.
+  assert.equal((await adminRtdb.ref(`driverTrackers/${DRIVER_ID}`).get()).exists(), false);
 });
 
 test("aucun chauffeur en ligne → no_driver", async () => {

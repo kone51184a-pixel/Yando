@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { db } from "../shared/firebase";
+import { getAppConfig } from "../shared/config";
 import { parseRideId, requireAuth } from "../shared/validate";
 
 /**
@@ -17,6 +18,9 @@ import { parseRideId, requireAuth } from "../shared/validate";
 export const initiateMobileMoneyPayment = onCall(async (request) => {
   const uid = requireAuth(request);
   const rideId = parseRideId((request.data as { rideId?: unknown })?.rideId);
+  if (!(await getAppConfig()).mobileMoneyEnabled) {
+    throw new HttpsError("failed-precondition", "Le paiement Mobile Money n'est pas activé. Payez en espèces.");
+  }
   const payment = (await db.doc(`payments/${rideId}`).get()).data();
   if (!payment || payment.passengerId !== uid) throw new HttpsError("not-found", "Paiement introuvable.");
   if (payment.status === "paid") return { status: "paid" };
@@ -30,6 +34,10 @@ export const mobileMoneyWebhook = onRequest(async (req, res) => {
     res.status(405).send("Method Not Allowed");
     return;
   }
+  if (!(await getAppConfig()).mobileMoneyEnabled) {
+    res.status(503).send("Mobile Money désactivé");
+    return;
+  }
   const secret = process.env.MOBILE_MONEY_WEBHOOK_SECRET ?? "";
   const received = String(req.get("x-webhook-secret") ?? "");
   if (!secret || !safeEqual(secret, received)) {
@@ -37,25 +45,48 @@ export const mobileMoneyWebhook = onRequest(async (req, res) => {
     return;
   }
 
-  const { rideId, transactionId, status } = (req.body ?? {}) as Record<string, unknown>;
-  if (typeof rideId !== "string" || typeof transactionId !== "string") {
+  const { rideId, transactionId, status, amount } = (req.body ?? {}) as Record<string, unknown>;
+  if (typeof rideId !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(rideId) || typeof transactionId !== "string") {
     res.status(400).send("Bad Request");
     return;
   }
 
-  // TODO : revérifier le statut de transactionId via l'API de l'agrégateur avant d'y croire.
+  const paymentRef = db.doc(`payments/${rideId}`);
+  const payment = (await paymentRef.get()).data();
+  // Le paiement doit exister, être en attente et être de type Mobile Money (un webhook ne touche jamais une course payée en espèces).
+  if (!payment || payment.status !== "pending" || payment.method === "cash") {
+    res.status(409).send("Paiement non modifiable");
+    return;
+  }
   if (status === "SUCCESS") {
-    await db.doc(`payments/${rideId}`).update({
-      status: "paid",
-      transactionId,
-      paidAt: FieldValue.serverTimestamp(),
-    });
+    // Le montant annoncé doit correspondre à la course (prix + frais d'annulation encaissés).
+    const expected = (payment.amount as number) + ((payment.feesCollected as number | undefined) ?? 0);
+    if (typeof amount !== "number" || amount !== expected) {
+      logger.warn("Montant Mobile Money inattendu", { rideId, amount, expected });
+      res.status(409).send("Montant inattendu");
+      return;
+    }
+    // On ne croit pas le message seul : on redemande le statut à l'agrégateur.
+    if (!(await verifyTransactionWithProvider(transactionId, expected))) {
+      logger.warn("Transaction non confirmée par l'agrégateur", { rideId, transactionId });
+      res.status(409).send("Transaction non confirmée");
+      return;
+    }
+    await paymentRef.update({ status: "paid", transactionId, paidAt: FieldValue.serverTimestamp() });
   } else {
     logger.info("Paiement Mobile Money non abouti", { rideId, transactionId, status });
-    await db.doc(`payments/${rideId}`).update({ status: "failed", transactionId });
+    await paymentRef.update({ status: "failed", transactionId });
   }
   res.status(200).send("OK");
 });
+
+/**
+ * À BRANCHER avec l'API de l'agrégateur choisi (CinetPay, PayDunya...) : demander le statut de la
+ * transaction et vérifier montant + statut. Tant que ce n'est pas fait, on refuse (sécurité par défaut).
+ */
+async function verifyTransactionWithProvider(_transactionId: string, _expectedAmount: number): Promise<boolean> {
+  return false;
+}
 
 function safeEqual(a: string, b: string): boolean {
   const ba = Buffer.from(a);

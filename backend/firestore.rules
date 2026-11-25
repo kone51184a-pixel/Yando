@@ -18,9 +18,11 @@ service cloud.firestore {
       allow create: if isSelf(uid)
         && request.resource.data.keys().hasOnly(['name', 'phone', 'fcmToken', 'language', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      // pendingFees (frais d'annulation) n'est modifiable que par les fonctions.
       allow update: if isSelf(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'fcmToken', 'language']);
-      allow delete: if false;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'fcmToken', 'language'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow delete: if false; // suppression via la fonction deleteAccount
     }
 
     // ---------- Chauffeurs ----------
@@ -29,13 +31,19 @@ service cloud.firestore {
       // Inscription : statut forcément "pending", l'admin valide ensuite (fonction validateDriver).
       allow create: if isSelf(uid)
         && request.resource.data.status == 'pending'
+        && request.resource.data.vehicleClass in ['moto', 'standard', 'confort']
         && request.resource.data.keys().hasOnly(['name', 'phone', 'photoUrl', 'vehicleClass', 'vehicle',
                                                  'documents', 'fcmToken', 'status', 'createdAt']);
-      // Le chauffeur ne peut pas toucher à son statut, sa note ou sa course en cours.
+      // Chauffeur en attente de validation : il peut corriger son dossier.
+      // Chauffeur validé : il ne peut modifier que son token de notification. Tout autre
+      // changement (véhicule, photo, documents, nom) passe par la fonction requestProfileChange,
+      // que l'admin approuve (sinon un chauffeur validé pourrait changer de gamme ou de papiers).
       allow update: if isSelf(uid)
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['name', 'photoUrl', 'fcmToken', 'documents', 'vehicle']);
-      allow delete: if false;
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcmToken'])
+            || (resource.data.status == 'pending'
+                && request.resource.data.diff(resource.data).affectedKeys()
+                     .hasOnly(['name', 'photoUrl', 'fcmToken', 'documents', 'vehicle'])));
+      allow delete: if false; // suppression via la fonction deleteAccount
 
       match /dailyStats/{day} {
         allow read: if isSelf(uid) || isAdmin();
@@ -82,6 +90,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---------- Commissions payées par les chauffeurs (espèces) ----------
+    match /commissionPayments/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.driverId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Demandes de changement de profil chauffeur, liens de partage, limites d'appels : fonctions et admin seulement.
+    match /profileChangeRequests/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /shareLinks/{token} { allow read, write: if false; }
+    match /rateLimits/{id} { allow read, write: if false; }
+
     // ---------- Tarifs, config, repères : lecture pour tous, écriture admin ----------
     match /pricing/{vehicleClass} {
       allow read: if signedIn();
@@ -110,8 +132,14 @@ service cloud.firestore {
     // ---------- Signalements ----------
     match /reports/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.reporterId == request.auth.uid);
+      // Un seul signalement par course et par personne (identifiant imposé) : limite le spam,
+      // et on ne peut signaler qu'une course à laquelle on a participé.
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['reporterId', 'rideId', 'text', 'status', 'createdAt'])
+        && request.resource.data.rideId is string
+        && id == request.auth.uid + '_' + request.resource.data.rideId
+        && (get(/databases/$(database)/documents/rides/$(request.resource.data.rideId)).data.passengerId == request.auth.uid
+            || get(/databases/$(database)/documents/rides/$(request.resource.data.rideId)).data.driverId == request.auth.uid)
         && request.resource.data.reporterId == request.auth.uid
         && request.resource.data.status == 'open'
         && request.resource.data.text is string && request.resource.data.text.size() <= 1000;

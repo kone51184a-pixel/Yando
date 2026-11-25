@@ -1,4 +1,5 @@
 import { CallableRequest, HttpsError } from "firebase-functions/v2/https";
+import { db } from "./firebase";
 import { LatLng, PAYMENT_METHODS, PaymentMethod, Place, VEHICLE_CLASSES, VehicleClass } from "./types";
 
 // Zone de Bamako (large, pour inclure Kati, Senou, Kalaban Coro...). À ajuster si besoin.
@@ -16,6 +17,18 @@ export function requireDriver(request: CallableRequest<unknown>): string {
   if (request.auth?.token.driver !== true) {
     throw new HttpsError("permission-denied", "Compte chauffeur non validé.");
   }
+  return uid;
+}
+
+/**
+ * Chauffeur dont le compte est toujours "approved" dans Firestore.
+ * Le custom claim "driver" reste valable jusqu'à 1 h après une suspension (durée du token) :
+ * cette vérification coupe l'accès tout de suite.
+ */
+export async function requireActiveDriver(request: CallableRequest<unknown>): Promise<string> {
+  const uid = requireDriver(request);
+  const status = (await db.doc(`drivers/${uid}`).get()).get("status");
+  if (status !== "approved") throw new HttpsError("permission-denied", "Compte chauffeur non actif.");
   return uid;
 }
 

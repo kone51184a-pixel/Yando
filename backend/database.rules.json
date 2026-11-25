@@ -1,10 +1,14 @@
 {
   "rules": {
+    "driverTrackers": {
+      ".read": false,
+      ".write": false
+    },
     "driverLocations": {
       ".indexOn": ["g"],
       ".read": "auth != null && auth.token.admin === true",
       "$driverId": {
-        ".read": "auth != null",
+        ".read": "auth != null && (auth.uid === $driverId || root.child('driverTrackers').child($driverId).val() === auth.uid)",
         ".write": "auth != null && auth.uid === $driverId && auth.token.driver === true",
         ".validate": "newData.hasChildren(['lat', 'lng', 'g', 'online', 'vehicleClass', 'ts'])",
         "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
