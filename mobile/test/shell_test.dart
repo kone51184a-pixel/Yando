@@ -4,8 +4,9 @@ import 'package:yando_passager/core/strings.dart';
 import 'helpers/pump.dart';
 
 void main() {
-  testWidgets('la barre d\'onglets propose Accueil / Courses / Profil',
-      (tester) async {
+  testWidgets('la barre d\'onglets propose Accueil / Courses / Profil', (
+    tester,
+  ) async {
     await pumpApp(tester, signedIn: true);
     await tester.pumpAndSettle();
     expect(find.text(S.tabHome), findsOneWidget);

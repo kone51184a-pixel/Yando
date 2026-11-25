@@ -7,8 +7,10 @@ import 'package:yando_passager/data/fake_repositories.dart';
 import 'package:yando_passager/data/providers.dart';
 
 /// Lance l'app complète avec des données fictives (sans réseau pour les polices).
-Future<FakeAuthRepository> pumpApp(WidgetTester tester,
-    {bool signedIn = false}) async {
+Future<FakeAuthRepository> pumpApp(
+  WidgetTester tester, {
+  bool signedIn = false,
+}) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   tester.view.physicalSize = const Size(1080, 2200);
   tester.view.devicePixelRatio = 3;
@@ -16,10 +18,12 @@ Future<FakeAuthRepository> pumpApp(WidgetTester tester,
 
   final auth = FakeAuthRepository();
   if (signedIn) await tester.runAsync(() => auth.verifyCode('0000'));
-  await tester.pumpWidget(ProviderScope(
-    overrides: [authRepositoryProvider.overrideWithValue(auth)],
-    child: const YandoApp(),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [authRepositoryProvider.overrideWithValue(auth)],
+      child: const YandoApp(),
+    ),
+  );
   await tester.pump();
   return auth;
 }

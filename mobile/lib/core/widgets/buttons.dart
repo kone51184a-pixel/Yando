@@ -32,7 +32,9 @@ class PrimaryButton extends StatelessWidget {
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2.5, color: Colors.white),
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
                   )
                 : Text(label, style: AppText.button),
           ),
@@ -64,14 +66,13 @@ class OutlineButtonX extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           backgroundColor: onDark ? Colors.transparent : AppColors.surface,
           side: BorderSide(
-              color: onDark ? AppColors.onNavyFaint : AppColors.border),
+            color: onDark ? AppColors.onNavyFaint : AppColors.border,
+          ),
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimens.radiusButton)),
+            borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+          ),
         ),
-        child: Text(label,
-            style: onDark
-                ? AppText.button
-                : AppText.buttonDark),
+        child: Text(label, style: onDark ? AppText.button : AppText.buttonDark),
       ),
     );
   }

@@ -18,10 +18,7 @@ class YandoMark extends StatelessWidget {
         color: AppColors.orange,
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
-      child: Text(
-        'Y',
-        style: AppText.button.copyWith(fontSize: size * 0.5),
-      ),
+      child: Text('Y', style: AppText.button.copyWith(fontSize: size * 0.5)),
     );
   }
 }
@@ -44,8 +41,10 @@ class YandoLogo extends StatelessWidget {
       children: [
         const YandoMark(),
         const SizedBox(width: 10),
-        Text(S.appNameYando,
-            style: base.copyWith(color: onDark ? Colors.white : AppColors.navy)),
+        Text(
+          S.appNameYando,
+          style: base.copyWith(color: onDark ? Colors.white : AppColors.navy),
+        ),
         const SizedBox(width: 3),
         Text(S.appNameExpress, style: base.copyWith(color: AppColors.orange)),
       ],

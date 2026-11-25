@@ -33,8 +33,10 @@ class AppShell extends StatelessWidget {
                 for (var i = 0; i < _tabs.length; i++)
                   Expanded(
                     child: InkWell(
-                      onTap: () => shell.goBranch(i,
-                          initialLocation: i == shell.currentIndex),
+                      onTap: () => shell.goBranch(
+                        i,
+                        initialLocation: i == shell.currentIndex,
+                      ),
                       child: _Tab(
                         icon: _tabs[i].$1,
                         label: _tabs[i].$2,

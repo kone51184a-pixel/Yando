@@ -31,13 +31,18 @@ class AsyncView<T> extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(S.errorNetwork,
-                textAlign: TextAlign.center, style: AppText.body),
+            Text(
+              S.errorNetwork,
+              textAlign: TextAlign.center,
+              style: AppText.body,
+            ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: onRetry,
-              child: Text(S.retry,
-                  style: AppText.label.copyWith(color: AppColors.orange)),
+              child: Text(
+                S.retry,
+                style: AppText.label.copyWith(color: AppColors.orange),
+              ),
             ),
           ],
         ),

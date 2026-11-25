@@ -4,8 +4,9 @@ import 'package:yando_passager/core/strings.dart';
 import 'helpers/pump.dart';
 
 void main() {
-  testWidgets('Intro : textes de la maquette, sans mentions de prototype',
-      (tester) async {
+  testWidgets('Intro : textes de la maquette, sans mentions de prototype', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.pumpAndSettle();
     expect(find.text('Votre ville,\nplus proche.'), findsOneWidget);
