@@ -38,3 +38,18 @@ abstract interface class LandmarksRepository {
 class AccountDeletionBlocked implements Exception {
   const AccountDeletionBlocked();
 }
+
+abstract interface class PricingRepository {
+  /// Appelle la fonction serveur `estimatePrice`.
+  Future<PriceEstimate> estimatePrice({
+    required double pickupLat,
+    required double pickupLng,
+    required double dropoffLat,
+    required double dropoffLng,
+  });
+}
+
+/// Code SMS refusé par Firebase (code faux ou expiré).
+class InvalidCodeException implements Exception {
+  const InvalidCodeException();
+}

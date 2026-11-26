@@ -1,21 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data_mode.dart';
 import 'fake_repositories.dart';
+import 'firebase/firebase_auth_repository.dart';
+import 'firebase/firebase_data_repositories.dart';
 import 'models.dart';
 import 'repositories.dart';
 
-// Pour brancher Firebase : remplacer les Fake* par les vraies implémentations ici.
+// Fausses données ou Firebase : voir data_mode.dart (--dart-define=USE_FAKE_DATA).
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => FakeAuthRepository(),
+  (ref) => useFakeData ? FakeAuthRepository() : FirebaseAuthRepository(),
 );
 final profileRepositoryProvider = Provider<ProfileRepository>(
-  (ref) => FakeProfileRepository(),
+  (ref) => useFakeData ? FakeProfileRepository() : FirebaseProfileRepository(),
 );
 final ridesRepositoryProvider = Provider<RidesRepository>(
-  (ref) => FakeRidesRepository(),
+  (ref) => useFakeData ? FakeRidesRepository() : FirebaseRidesRepository(),
 );
 final landmarksRepositoryProvider = Provider<LandmarksRepository>(
-  (ref) => FakeLandmarksRepository(),
+  (ref) =>
+      useFakeData ? FakeLandmarksRepository() : FirebaseLandmarksRepository(),
+);
+final pricingRepositoryProvider = Provider<PricingRepository>(
+  (ref) => useFakeData ? FakePricingRepository() : FirebasePricingRepository(),
 );
 
 final profileProvider = FutureProvider.autoDispose<UserProfile>(

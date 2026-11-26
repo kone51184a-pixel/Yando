@@ -113,3 +113,26 @@ class FakeLandmarksRepository implements LandmarksRepository {
     ];
   }
 }
+
+class FakePricingRepository implements PricingRepository {
+  @override
+  Future<PriceEstimate> estimatePrice({
+    required double pickupLat,
+    required double pickupLng,
+    required double dropoffLat,
+    required double dropoffLng,
+  }) async {
+    await Future<void>.delayed(_delay);
+    return const PriceEstimate(
+      distanceKm: 4.8,
+      durationMin: 14,
+      prices: {
+        RideCategory.motoExpress: 1225,
+        RideCategory.standard: 2050,
+        RideCategory.comfort: 2975,
+      },
+      pendingFees: 0,
+      mobileMoneyEnabled: false,
+    );
+  }
+}

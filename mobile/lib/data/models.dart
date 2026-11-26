@@ -78,3 +78,24 @@ class Landmark {
   final double lat;
   final double lng;
 }
+
+/// Réponse de `estimatePrice`. Les prix viennent du serveur : jamais calculés dans l'app.
+class PriceEstimate {
+  const PriceEstimate({
+    required this.distanceKm,
+    required this.durationMin,
+    required this.prices,
+    required this.pendingFees,
+    required this.mobileMoneyEnabled,
+  });
+
+  final double distanceKm;
+  final int durationMin;
+  final Map<RideCategory, int> prices;
+
+  /// Frais d'annulation à payer avec la prochaine course (FCFA).
+  final int pendingFees;
+
+  /// Tant que c'est `false`, Orange/Moov Money restent masqués.
+  final bool mobileMoneyEnabled;
+}
