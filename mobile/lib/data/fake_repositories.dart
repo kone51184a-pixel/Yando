@@ -36,10 +36,18 @@ class FakeAuthRepository implements AuthRepository {
 }
 
 class FakeProfileRepository implements ProfileRepository {
+  String _name = 'Mariam Traoré';
+
   @override
   Future<UserProfile> getProfile() async {
     await Future<void>.delayed(_delay);
-    return const UserProfile(name: 'Mariam Traoré', phone: '70000000');
+    return UserProfile(name: _name, phone: '70000000');
+  }
+
+  @override
+  Future<void> updateName(String name) async {
+    await Future<void>.delayed(_delay);
+    _name = name;
   }
 }
 

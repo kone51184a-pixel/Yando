@@ -52,4 +52,45 @@ void main() {
     expect(find.text(S.accessDemo), findsOneWidget);
     expect(find.byType(Switch), findsNothing);
   });
+
+  testWidgets('Profil : « Modifier » change le nom', (tester) async {
+    await pumpApp(tester, signedIn: true);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text(S.tabProfile));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.edit));
+    await tester.pumpAndSettle();
+    expect(find.text(S.editNameTitle), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Awa Diallo');
+    await tester.tap(find.text(S.save));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.editNameTitle), findsNothing);
+    expect(find.text('Awa D.'), findsOneWidget);
+    expect(find.text('AD'), findsOneWidget);
+  });
+
+  testWidgets('Profil : nom vide refusé, 80 caractères max', (tester) async {
+    await pumpApp(tester, signedIn: true);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text(S.tabProfile));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.edit));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '   ');
+    await tester.tap(find.text(S.save));
+    await tester.pump();
+    expect(find.text(S.nameRequired), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'a' * 120);
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text.length, S.nameMaxLength);
+  });
 }

@@ -8,9 +8,10 @@ import '../../core/widgets/back_button_square.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/scroll_fill.dart';
 import '../../data/providers.dart';
+import '../../data/repositories.dart';
 import 'auth_state.dart';
 
-const _codeLength = 4;
+const _codeLength = 6; // Firebase envoie un code à 6 chiffres
 
 class VerifyScreen extends ConsumerStatefulWidget {
   const VerifyScreen({super.key});
@@ -42,6 +43,12 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     try {
       // En cas de succès, le routeur bascule tout seul vers l'accueil.
       await ref.read(authRepositoryProvider).verifyCode(_controller.text);
+    } on InvalidCodeException {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = S.codeWrong;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -198,7 +205,7 @@ class _CodeBox extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     for (var i = 0; i < _codeLength; i++) ...[
-                      if (i > 0) const SizedBox(width: 18),
+                      if (i > 0) const SizedBox(width: 14),
                       _Slot(
                         digit: i < controller.text.length
                             ? controller.text[i]

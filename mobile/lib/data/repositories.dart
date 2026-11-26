@@ -22,6 +22,9 @@ abstract interface class AuthRepository {
 
 abstract interface class ProfileRepository {
   Future<UserProfile> getProfile();
+
+  /// Met à jour `users/{uid}.name` (1 à 80 caractères).
+  Future<void> updateName(String name);
 }
 
 abstract interface class RidesRepository {

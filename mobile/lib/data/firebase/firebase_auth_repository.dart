@@ -106,6 +106,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   Future<String?> _fcmToken() async {
     try {
+      // TODO: à vérifier sur appareil réel (token reçu, notifications livrées).
       // getToken est déprécié, mais le backend envoie vers un token FCM classique
       // (register()/onRegistered donnent un identifiant d'installation, pas un token).
       // ignore: deprecated_member_use

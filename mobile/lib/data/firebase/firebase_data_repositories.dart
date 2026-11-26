@@ -43,6 +43,10 @@ class FirebaseProfileRepository implements ProfileRepository {
       phone: ((d['phone'] as String?) ?? '').replaceFirst('+223', ''),
     );
   }
+
+  @override
+  Future<void> updateName(String name) =>
+      _db.doc('users/${_uid(_auth)}').update({'name': name});
 }
 
 class FirebaseRidesRepository implements RidesRepository {

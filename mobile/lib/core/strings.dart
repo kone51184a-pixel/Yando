@@ -34,7 +34,7 @@ abstract final class S {
 
   // Vérification
   static const verifyTitle = 'Vérifiez votre numéro';
-  static const verifySubtitle = 'Saisissez le code reçu par SMS.';
+  static const verifySubtitle = 'Saisissez le code à 6 chiffres reçu par SMS.';
   static const noSms = "Vous n'avez pas reçu le SMS ?";
   static const resendCode = 'Renvoyer le code';
   static const getHelp = "Obtenir de l'aide";
@@ -79,6 +79,12 @@ abstract final class S {
   // Profil
   static const myProfile = 'Mon profil';
   static const edit = 'Modifier';
+  static const editNameTitle = 'Modifier mon nom';
+  static const nameLabel = 'Nom';
+  static const nameHint = 'Votre nom';
+  static const save = 'Enregistrer';
+  static const nameRequired = 'Saisissez votre nom.';
+  static const nameMaxLength = 80;
   static const information = 'INFORMATIONS';
   static const phone = 'Téléphone';
   static const language = 'Langue';

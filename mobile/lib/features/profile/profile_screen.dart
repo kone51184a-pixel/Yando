@@ -9,6 +9,7 @@ import '../../core/widgets/async_view.dart';
 import '../../core/widgets/yando_logo.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import 'edit_name_sheet.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -157,9 +158,8 @@ class _IdentityCard extends StatelessWidget {
               style: AppText.heading.copyWith(fontSize: 18),
             ),
           ),
-          // Pas d'écran de modification dans les maquettes pour l'instant.
           TextButton(
-            onPressed: () {},
+            onPressed: () => showEditNameSheet(context, profile.name),
             child: Text(
               S.edit,
               style: AppText.label.copyWith(color: AppColors.orange),
