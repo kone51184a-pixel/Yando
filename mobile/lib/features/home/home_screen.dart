@@ -16,7 +16,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  String? _destination;
+  Landmark? _destination;
 
   @override
   Widget build(BuildContext context) {
@@ -29,19 +29,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             _Header(name: profile.value?.firstName),
             Expanded(
-              child: SingleChildScrollView(
-                child: Stack(
-                  children: [
-                    const MapPreview(),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 191),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: MapPreview(destination: _destination),
+                  ),
+                  // La carte reste fixe ; seule la carte du trajet défile.
+                  Positioned.fill(
+                    top: 191,
+                    child: SingleChildScrollView(
                       child: _TripCard(
-                        destination: _destination,
-                        onPick: (l) => setState(() => _destination = l.name),
+                        destination: _destination?.name,
+                        onPick: (l) => setState(() => _destination = l),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

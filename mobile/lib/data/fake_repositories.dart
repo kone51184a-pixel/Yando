@@ -91,10 +91,25 @@ class FakeLandmarksRepository implements LandmarksRepository {
   Future<List<Landmark>> listLandmarks() async {
     await Future<void>.delayed(_delay);
     return const [
-      Landmark(id: 'l1', name: "Monument de l'Indépendance"),
-      Landmark(id: 'l2', name: 'ACI 2000'),
-      Landmark(id: 'l3', name: 'Grand Marché'),
-      Landmark(id: 'l4', name: 'Aéroport de Bamako-Sénou'),
+      Landmark(
+        id: 'monument-independance',
+        name: "Monument de l'Indépendance",
+        lat: 12.6386,
+        lng: -7.9925,
+      ),
+      Landmark(id: 'aci-2000', name: 'ACI 2000', lat: 12.6230, lng: -8.0230),
+      Landmark(
+        id: 'grand-marche',
+        name: 'Grand Marché',
+        lat: 12.6497,
+        lng: -8.0003,
+      ),
+      Landmark(
+        id: 'aeroport-senou',
+        name: 'Aéroport Modibo Keïta (Senou)',
+        lat: 12.5335,
+        lng: -7.9499,
+      ),
     ];
   }
 }

@@ -3,14 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:yando_passager/app.dart';
+import 'package:yando_passager/core/map/map_provider.dart';
 import 'package:yando_passager/data/fake_repositories.dart';
 import 'package:yando_passager/data/providers.dart';
+import 'fake_map.dart';
 
 /// Lance l'app complète avec des données fictives (sans réseau pour les polices).
 Future<FakeAuthRepository> pumpApp(
   WidgetTester tester, {
   bool signedIn = false,
   FakeAuthRepository? authRepo,
+  FakeMapProvider? map,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   tester.view.physicalSize = const Size(1080, 2200);
@@ -21,7 +24,10 @@ Future<FakeAuthRepository> pumpApp(
   if (signedIn) await tester.runAsync(() => auth.verifyCode('0000'));
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [authRepositoryProvider.overrideWithValue(auth)],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        mapProviderProvider.overrideWithValue(map ?? FakeMapProvider()),
+      ],
       child: const YandoApp(),
     ),
   );
