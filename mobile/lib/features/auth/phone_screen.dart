@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/demo.dart';
 import '../../core/phone_format.dart';
 import '../../core/router.dart';
 import '../../core/strings.dart';
@@ -101,11 +101,11 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   loading: _loading,
                   onPressed: _complete ? _send : null,
                 ),
-                if (kDebugMode) ...[
+                if (showDemoButtons) ...[
                   const SizedBox(height: 10),
                   OutlineButtonX(
                     label: S.continueDemo,
-                    // Réservé au développement (kDebugMode) : absent en release.
+                    // Visible en debug ou avec --dart-define=DEMO=true (voir core/demo.dart).
                     onPressed: () =>
                         ref.read(authRepositoryProvider).verifyCode(''),
                   ),

@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/demo.dart';
 import '../../core/router.dart';
 import '../../core/strings.dart';
 import '../../core/theme/theme.dart';
@@ -81,12 +81,12 @@ class IntroScreen extends ConsumerWidget {
                             label: S.login,
                             onPressed: () => context.push(Routes.phone),
                           ),
-                          if (kDebugMode) ...[
+                          if (showDemoButtons) ...[
                             const SizedBox(height: 12),
                             OutlineButtonX(
                               label: S.accessDemo,
                               onDark: true,
-                              // Réservé au développement (kDebugMode) : absent en release.
+                              // Visible en debug ou avec --dart-define=DEMO=true (voir core/demo.dart).
                               onPressed: () => ref
                                   .read(authRepositoryProvider)
                                   .verifyCode(''),
