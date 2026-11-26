@@ -14,6 +14,10 @@ abstract interface class AuthRepository {
   Future<void> verifyCode(String code);
 
   Future<void> signOut();
+
+  /// Appelle la fonction serveur `deleteAccount` ({ confirm: true }).
+  /// Lève [AccountDeletionBlocked] si une course est en cours.
+  Future<void> deleteAccount();
 }
 
 abstract interface class ProfileRepository {
@@ -27,4 +31,10 @@ abstract interface class RidesRepository {
 
 abstract interface class LandmarksRepository {
   Future<List<Landmark>> listLandmarks();
+}
+
+/// Suppression impossible pour l'instant (erreur serveur `failed-precondition`,
+/// par exemple une course en cours).
+class AccountDeletionBlocked implements Exception {
+  const AccountDeletionBlocked();
 }

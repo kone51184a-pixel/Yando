@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,15 +81,17 @@ class IntroScreen extends ConsumerWidget {
                             label: S.login,
                             onPressed: () => context.push(Routes.phone),
                           ),
-                          const SizedBox(height: 12),
-                          OutlineButtonX(
-                            label: S.accessDemo,
-                            onDark: true,
-                            // Pas de mode démo réel : passe par le dépôt de données
-                            // (fictif pour l'instant). À confirmer avec Ali.
-                            onPressed: () =>
-                                ref.read(authRepositoryProvider).verifyCode(''),
-                          ),
+                          if (kDebugMode) ...[
+                            const SizedBox(height: 12),
+                            OutlineButtonX(
+                              label: S.accessDemo,
+                              onDark: true,
+                              // Réservé au développement (kDebugMode) : absent en release.
+                              onPressed: () => ref
+                                  .read(authRepositoryProvider)
+                                  .verifyCode(''),
+                            ),
+                          ],
                         ],
                       ),
                     ),

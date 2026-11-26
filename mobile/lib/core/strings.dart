@@ -89,4 +89,14 @@ abstract final class S {
   static const notificationsHint = 'Recevoir les alertes de vos courses';
   static const security = 'Sécurité et confidentialité';
   static const logout = 'Se déconnecter';
+
+  // Sécurité et confidentialité / suppression du compte
+  static const deleteAccount = 'Supprimer mon compte';
+  static const deleteAccountIntro =
+      'Votre compte et vos données personnelles seront supprimés définitivement. Cette action est irréversible.';
+  static const deleteAccountConfirmTitle = 'Supprimer votre compte ?';
+  static const deleteAccountConfirm = 'Supprimer définitivement';
+  static const cancel = 'Annuler';
+  static const deleteBlockedActiveRide =
+      'Vous avez une course en cours. Terminez-la ou annulez-la avant de supprimer votre compte.';
 }

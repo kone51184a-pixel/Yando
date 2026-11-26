@@ -10,6 +10,7 @@ import '../features/auth/verify_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/intro/intro_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/profile/security_screen.dart';
 import '../features/rides/rides_screen.dart';
 import '../features/shell/app_shell.dart';
 
@@ -20,6 +21,7 @@ abstract final class Routes {
   static const home = '/accueil';
   static const rides = '/courses';
   static const profile = '/profil';
+  static const security = '/securite';
 }
 
 class _AuthRefresh extends ChangeNotifier {
@@ -55,6 +57,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.intro, builder: (_, _) => const IntroScreen()),
       GoRoute(path: Routes.phone, builder: (_, _) => const PhoneScreen()),
       GoRoute(path: Routes.verify, builder: (_, _) => const VerifyScreen()),
+      GoRoute(path: Routes.security, builder: (_, _) => const SecurityScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

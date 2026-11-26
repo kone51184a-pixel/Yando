@@ -10,13 +10,14 @@ import 'package:yando_passager/data/providers.dart';
 Future<FakeAuthRepository> pumpApp(
   WidgetTester tester, {
   bool signedIn = false,
+  FakeAuthRepository? authRepo,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   tester.view.physicalSize = const Size(1080, 2200);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
-  final auth = FakeAuthRepository();
+  final auth = authRepo ?? FakeAuthRepository();
   if (signedIn) await tester.runAsync(() => auth.verifyCode('0000'));
   await tester.pumpWidget(
     ProviderScope(

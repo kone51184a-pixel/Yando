@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/router.dart';
 import '../../core/strings.dart';
 import '../../core/theme/theme.dart';
 import '../../core/widgets/async_view.dart';
@@ -88,7 +90,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
             const _Line(),
-            const _Row(title: S.security, chevron: true),
+            _Row(
+              title: S.security,
+              chevron: true,
+              onTap: () => context.push(Routes.security),
+            ),
             const _Line(),
             const SizedBox(height: 22),
             SizedBox(
@@ -171,38 +177,43 @@ class _Row extends StatelessWidget {
     this.subtitle,
     this.chevron = false,
     this.trailing,
+    this.onTap,
   });
   final String title;
   final String? subtitle;
   final bool chevron;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppText.heading.copyWith(fontSize: 15)),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 3),
-                  Text(subtitle!, style: AppText.small),
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppText.heading.copyWith(fontSize: 15)),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 3),
+                    Text(subtitle!, style: AppText.small),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          if (chevron)
-            const Icon(
-              Icons.chevron_right,
-              size: 20,
-              color: AppColors.textPrimary,
-            ),
-          ?trailing,
-        ],
+            if (chevron)
+              const Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: AppColors.textPrimary,
+              ),
+            ?trailing,
+          ],
+        ),
       ),
     );
   }

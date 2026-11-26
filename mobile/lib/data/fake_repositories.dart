@@ -26,6 +26,9 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> deleteAccount() async => Future<void>.delayed(_delay);
+
+  @override
   Future<void> signOut() async {
     _signedIn = false;
     _controller.add(false);
