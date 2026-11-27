@@ -13,6 +13,8 @@
     "seed": "npm run build && node lib/src/scripts/seed.js",
     "set-admin": "npm run build && node lib/src/scripts/setAdmin.js",
     "deploy": "firebase deploy --only functions",
+    "pretest:emulator": "node scripts/free-ports.js",
+    "emulators:stop": "node scripts/free-ports.js",
     "test:emulator": "tsc && firebase emulators:exec --project demo-vtc-bamako --only auth,functions,firestore,database \"node --test --test-force-exit --test-concurrency=1 lib/test-emulator/*.test.js\"",
     "fake-driver": "tsc && node lib/dev/fakeDriver.js"
   },
