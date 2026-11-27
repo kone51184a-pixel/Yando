@@ -6,3 +6,7 @@
 ///                                                      -> émulateurs locaux (projet demo-vtc-bamako)
 const useFakeData = bool.fromEnvironment('USE_FAKE_DATA', defaultValue: true);
 const useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
+
+/// Test sur émulateur uniquement (debug) : « prendre une photo » renvoie une
+/// petite image générée au lieu d'ouvrir l'appareil photo.
+const fakePhotos = bool.fromEnvironment('FAKE_PHOTOS');

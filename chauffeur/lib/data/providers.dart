@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data_mode.dart';
@@ -30,7 +31,11 @@ final driverRepositoryProvider = Provider<DriverRepository>(
 );
 
 final photoPickerProvider = Provider<PhotoPicker>(
-  (ref) => useFakeData ? FakePhotoPicker() : ImagePickerPhotoPicker(),
+  (ref) => useFakeData
+      ? FakePhotoPicker()
+      : (kDebugMode && fakePhotos
+            ? GeneratedPhotoPicker()
+            : ImagePickerPhotoPicker()),
 );
 
 /// Le dossier du chauffeur (`drivers/{uid}`), `null` avant l'inscription.

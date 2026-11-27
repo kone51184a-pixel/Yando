@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'dart:async';
 
 import 'driver_repository.dart';
@@ -64,4 +66,17 @@ class FakePhotoPicker implements PhotoPicker {
     calls++;
     return PickedPhoto(bytes: List<int>.filled(16, 1), name: 'photo$calls.jpg');
   }
+}
+
+/// Petite image JPEG 1×1, pour tester l'envoi des documents sans appareil photo.
+class GeneratedPhotoPicker implements PhotoPicker {
+  static final _jpeg = base64Decode(
+    '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////'
+    '////////////////////////////////////////////////////wgALCAABAAEBAREA'
+    '/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+  );
+
+  @override
+  Future<PickedPhoto?> pick() async =>
+      PickedPhoto(bytes: _jpeg, name: 'photo-test.jpg');
 }
