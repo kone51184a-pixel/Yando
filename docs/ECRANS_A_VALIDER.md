@@ -12,6 +12,8 @@ Version 1 : Android seulement, espèces seulement. Pas de chat, de partage, de r
 | — | Passager | Feuille « Modifier mon nom » (profil) | créé, à valider | à ajouter |
 | A1 | Passager | Commande : recherche de lieu et repères, choix de la gamme avec prix (`estimatePrice`), paiement espèces, frais d'annulation en attente. Depuis l'accueil, toucher une destination populaire ou le champ « Destination » ouvre cet écran | créé, à valider | à ajouter |
 | A2 | Passager | Recherche du chauffeur (compte à rebours, résumé, annulation) ; « Aucun chauffeur disponible » avec « Recommander » ; « Course annulée » | créé, à valider | à ajouter |
+| A3 | Passager | Chauffeur en route / arrivé / course en cours : carte en direct, fiche chauffeur (nom, note, véhicule, plaque), code PIN, prix, annulation avec avertissement sur les frais (feuille de confirmation) | créé, à valider | à ajouter |
+| A4 | Passager | Fin de course : montant à payer en espèces, note de 1 à 5 étoiles (« Envoyer ma note » / « Passer »). Pas de pourboire, pas de reçu | créé, à valider | à ajouter |
 
 *(Les écrans de la version 1 sont ajoutés ici au fur et à mesure, avec leur capture dans `docs/captures/`.)*
 

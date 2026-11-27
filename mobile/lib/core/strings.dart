@@ -146,6 +146,13 @@ abstract final class S {
   static const price = 'Prix';
   static const pendingFeesShort = "Frais d'annulation en attente";
   static const rideInProgressSoon = 'Suivi de la course…';
+  static const completedTitle = 'Course terminée';
+  static const payDriver = 'À payer au chauffeur, en espèces';
+  static const rateTitle = 'Notez votre chauffeur';
+  static const rateSend = 'Envoyer ma note';
+  static const skip = 'Passer';
+  static const thanksRating = 'Merci pour votre note.';
+  static String starsLabel(int n) => n > 1 ? '$n étoiles' : '$n étoile';
   static const tripAssignedTitle = 'Votre chauffeur arrive';
   static const tripArrivedTitle = 'Votre chauffeur est là';
   static const tripInProgressTitle = 'Course en cours';

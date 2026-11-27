@@ -120,6 +120,15 @@ class ScriptedOrder implements OrderRepository {
     cancelFee: 500,
   );
 
+  int? ratedStars;
+  bool failRate = false;
+
+  @override
+  Future<void> rateRide(String rideId, int stars) async {
+    if (failRate) throw Exception('réseau');
+    ratedStars = stars;
+  }
+
   @override
   Future<int> cancelRide(String rideId, {String? reason}) async {
     cancelCalls++;

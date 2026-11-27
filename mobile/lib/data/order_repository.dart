@@ -30,6 +30,9 @@ abstract interface class OrderRepository {
   /// Réglages du serveur (durée de recherche, annulation gratuite, frais).
   Future<OrderConfig> getConfig();
 
+  /// Appelle `rateRide` : note de 1 à 5 (sans pourboire en version 1).
+  Future<void> rateRide(String rideId, int stars);
+
   /// Appelle `cancelRide` ; renvoie les frais d'annulation facturés (FCFA).
   Future<int> cancelRide(String rideId, {String? reason});
 }

@@ -150,6 +150,30 @@ class FakeOrderRepository implements OrderRepository {
   );
 
   @override
+  Future<void> rateRide(String rideId, int stars) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final r = _rides[rideId];
+    if (r != null) {
+      _emit(
+        LiveRide(
+          id: r.id,
+          state: r.state,
+          pickup: r.pickup,
+          dropoff: r.dropoff,
+          category: r.category,
+          price: r.price,
+          feesDue: r.feesDue,
+          createdAt: r.createdAt,
+          assignedAt: r.assignedAt,
+          driverId: r.driverId,
+          driver: r.driver,
+          rated: true,
+        ),
+      );
+    }
+  }
+
+  @override
   Future<int> cancelRide(String rideId, {String? reason}) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     for (final t in _timers) {

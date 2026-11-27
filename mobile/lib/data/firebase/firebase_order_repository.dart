@@ -174,6 +174,19 @@ class FirebaseOrderRepository implements OrderRepository {
   }
 
   @override
+  Future<void> rateRide(String rideId, int stars) async {
+    try {
+      await functions.httpsCallable('rateRide').call({
+        'rideId': rideId,
+        'stars': stars,
+      });
+    } on FirebaseFunctionsException catch (e) {
+      // « Course déjà notée » : le résultat voulu est atteint.
+      if (e.code != 'already-exists') rethrow;
+    }
+  }
+
+  @override
   Future<int> cancelRide(String rideId, {String? reason}) async {
     final res = await functions.httpsCallable('cancelRide').call({
       'rideId': rideId,

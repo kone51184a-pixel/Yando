@@ -9,6 +9,7 @@ import '../../core/widgets/async_view.dart';
 import '../../core/widgets/buttons.dart';
 import '../../data/providers.dart';
 import '../../data/ride_models.dart';
+import 'completed_view.dart';
 import 'ended_view.dart';
 import 'searching_view.dart';
 import 'trip_view.dart';
@@ -36,10 +37,7 @@ class RideScreen extends ConsumerWidget {
               RideState.driverAssigned ||
               RideState.driverArrived ||
               RideState.inProgress => TripView(ride: r),
-              // Fin de course (note) : écran suivant.
-              RideState.completed => Center(
-                child: Text(S.rideInProgressSoon, style: AppText.body),
-              ),
+              RideState.completed => CompletedView(ride: r),
             };
           },
         ),
