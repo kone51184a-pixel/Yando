@@ -73,4 +73,65 @@ class FirebaseRideRepository implements RideRepository {
   Future<void> declineRide(String rideId) async {
     await functions.httpsCallable('declineRide').call({'rideId': rideId});
   }
+
+  @override
+  Stream<DriverRide?> watchRide(String rideId) =>
+      _db.doc('rides/$rideId').snapshots().map((s) {
+        final d = s.data();
+        final state = DriverRideState.parse(d?['status'] as String?);
+        if (d == null || state == null) return null;
+        return DriverRide(
+          id: s.id,
+          state: state,
+          pickup: _place(d['pickup']),
+          dropoff: _place(d['dropoff']),
+          price: _int(d['price']),
+          feesDue: _int(d['feesDue']),
+          passengerName: d['passengerName'] as String?,
+        );
+      });
+
+  @override
+  Future<void> arrived(String rideId) async {
+    await functions.httpsCallable('driverArrived').call({'rideId': rideId});
+  }
+
+  @override
+  Future<void> startRide(String rideId, String pin) async {
+    try {
+      await functions.httpsCallable('startRide').call({
+        'rideId': rideId,
+        'pin': pin,
+      });
+    } on FirebaseFunctionsException catch (e) {
+      // permission-denied = code incorrect ; resource-exhausted = 5 essais max.
+      if (e.code == 'permission-denied') {
+        throw const PinException(PinFailure.wrong);
+      }
+      if (e.code == 'resource-exhausted') {
+        throw const PinException(PinFailure.tooMany);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<CompleteResult> completeRide(String rideId) async {
+    final res = await functions.httpsCallable('completeRide').call({
+      'rideId': rideId,
+    });
+    final d = Map<String, dynamic>.from(res.data as Map);
+    return CompleteResult(
+      price: _int(d['price']),
+      feesDue: _int(d['feesDue']),
+      // Montant à encaisser : prix + frais d'annulation en attente (du serveur).
+      totalToCollect: _int(d['totalToCollect']),
+      driverEarnings: _int(d['driverEarnings']),
+    );
+  }
+
+  @override
+  Future<void> cancelRide(String rideId) async {
+    await functions.httpsCallable('cancelRide').call({'rideId': rideId});
+  }
 }

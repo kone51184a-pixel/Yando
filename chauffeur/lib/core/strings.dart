@@ -98,6 +98,34 @@ abstract final class S {
       'Impossible de répondre. Vérifiez votre connexion et réessayez.';
   static const pickupLabel = 'Départ';
   static const dropoffLabel = 'Arrivée';
+  // Course
+  static const toPassengerTitle = 'En route vers le passager';
+  static const passengerHere = 'Passager sur place';
+  static const rideInProgress = 'Course en cours';
+  static const iArrived = 'Je suis arrivé';
+  static const startRide = 'Démarrer la course';
+  static const finishRide = 'Terminer la course';
+  static const cancelRide = 'Annuler la course';
+  static const cancelRideTitle = 'Annuler la course ?';
+  static const cancelRideHint =
+      'Le passager sera prévenu et la course sera proposée à un autre chauffeur.';
+  static const cancelKeep = 'Non, garder la course';
+  static const cancelYes = 'Oui, annuler';
+  static const askPin = 'Demandez le code PIN au passager';
+  static const pinTitle = 'CODE PIN DU PASSAGER';
+  static const pinWrong = 'Code incorrect. Redemandez le code au passager.';
+  static const pinTooMany = 'Trop d’essais. Contactez l’assistance.';
+  static const passengerLabel = 'Passager';
+  static const rideActionError =
+      'Action impossible pour le moment. Vérifiez votre connexion et réessayez.';
+  static const rideDone = 'Course terminée';
+  static const rideCancelledTitle = 'Course annulée';
+  static const collectTitle = 'MONTANT À ENCAISSER';
+  static const collectHint = 'À récupérer en espèces auprès du passager.';
+  static const ridePrice = 'Prix de la course';
+  static const pendingFeesLine = 'Frais d’annulation du passager';
+  static const yourEarnings = 'Votre gain';
+  static const backToHome = 'Retour à l’accueil';
   static const problemNetwork =
       'Impossible de passer en ligne. Vérifiez votre connexion et réessayez.';
 }

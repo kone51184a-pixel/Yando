@@ -42,3 +42,71 @@ class OfferException implements Exception {
   const OfferException(this.failure);
   final OfferFailure failure;
 }
+
+/// Statut d'une course vu par le chauffeur (`rides/{id}.status`).
+enum DriverRideState {
+  driverAssigned,
+  driverArrived,
+  inProgress,
+  completed,
+  cancelled;
+
+  static DriverRideState? parse(String? s) => switch (s) {
+    'driver_assigned' => driverAssigned,
+    'driver_arrived' => driverArrived,
+    'in_progress' => inProgress,
+    'completed' => completed,
+    'cancelled' => cancelled,
+    _ => null,
+  };
+}
+
+/// La course acceptée, suivie en temps réel.
+class DriverRide {
+  const DriverRide({
+    required this.id,
+    required this.state,
+    required this.pickup,
+    required this.dropoff,
+    required this.price,
+    required this.feesDue,
+    this.passengerName,
+  });
+
+  final String id;
+  final DriverRideState state;
+  final RidePlace pickup;
+  final RidePlace dropoff;
+  final int price;
+  final int feesDue;
+  final String? passengerName;
+}
+
+/// Réponse de `completeRide`. **Montant à encaisser = [totalToCollect]**.
+class CompleteResult {
+  const CompleteResult({
+    required this.price,
+    required this.feesDue,
+    required this.totalToCollect,
+    required this.driverEarnings,
+  });
+
+  final int price;
+  final int feesDue;
+  final int totalToCollect;
+  final int driverEarnings;
+}
+
+/// Échec de la saisie du PIN.
+enum PinFailure {
+  /// Code incorrect (`permission-denied`).
+  wrong,
+
+  /// 5 essais dépassés (`resource-exhausted`).
+  tooMany,
+}
+
+class PinException implements Exception {
+  const PinException(this.failure);
+  final PinFailure failure;
+}

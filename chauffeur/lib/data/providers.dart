@@ -53,3 +53,9 @@ final rideRepositoryProvider = Provider<RideRepository>(
 final offerProvider = StreamProvider.autoDispose<RideOffer?>(
   (ref) => ref.watch(rideRepositoryProvider).watchOffer(),
 );
+
+/// La course acceptée, en temps réel (`rides/{id}`).
+final driverRideProvider = StreamProvider.autoDispose
+    .family<DriverRide?, String>(
+      (ref, id) => ref.watch(rideRepositoryProvider).watchRide(id),
+    );

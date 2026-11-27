@@ -19,6 +19,7 @@ Version 1 : Android seulement, espèces seulement. Pas de chat, de partage, de r
 | B2 | Chauffeur | Inscription : nom, véhicule (modèle, couleur, plaque), gamme, 3 documents obligatoires + photo de profil facultative ; « Dossier en cours de vérification » ; « Dossier refusé » / « Compte suspendu » avec motif | créé, à valider | à ajouter |
 | B3 | Chauffeur | Accueil : carte, « Vous êtes hors ligne / en ligne », bouton « Passer en ligne / hors ligne », messages si localisation refusée ou GPS éteint | créé, à valider | à ajouter |
 | B4 | Chauffeur | Offre de course : trajet, distance, prix, compte à rebours de 15 s, « Accepter » / « Refuser », message si le délai est dépassé | créé, à valider | à ajouter |
+| B5 | Chauffeur | Course : en route vers le passager (« Je suis arrivé »), saisie du code PIN (4 chiffres) pour démarrer, course en cours (« Terminer la course »), annulation avant le départ ; **fin de course avec le montant à encaisser** (`totalToCollect`), détail et gain | créé, à valider | à ajouter |
 
 *(Captures prises sur l'émulateur Android Pixel_5, app branchée sur les émulateurs Firebase, dans `docs/captures/`. Restent à capturer : « Sécurité et confidentialité », « Modifier mon nom », feuille d'annulation.)*
 
