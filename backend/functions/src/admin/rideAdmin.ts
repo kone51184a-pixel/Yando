@@ -32,6 +32,9 @@ export async function cancelRideAsSystem(
     if (!ACTIVE_STATUSES.includes(ride.status as RideStatus)) {
       throw new HttpsError("failed-precondition", "Cette course n'est plus active.");
     }
+    // Firestore exige toutes les lectures AVANT la première écriture dans une transaction.
+    const driverRef = ride.driverId ? db.doc(`drivers/${ride.driverId}`) : null;
+    const driver = driverRef ? await t.get(driverRef) : null;
     t.update(rideRef, {
       status: "cancelled",
       cancelledBy: by,
@@ -43,11 +46,7 @@ export async function cancelRideAsSystem(
       updatedAt: FieldValue.serverTimestamp(),
     });
     // On ne libère le chauffeur que s'il est bien encore sur CETTE course.
-    if (ride.driverId) {
-      const driverRef = db.doc(`drivers/${ride.driverId}`);
-      const driver = await t.get(driverRef);
-      if (driver.get("currentRideId") === rideId) t.update(driverRef, { currentRideId: null });
-    }
+    if (driverRef && driver?.get("currentRideId") === rideId) t.update(driverRef, { currentRideId: null });
     return { driverId: (ride.driverId as string | null) ?? null, passengerId: ride.passengerId as string };
   });
 }

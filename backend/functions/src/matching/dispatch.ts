@@ -23,7 +23,11 @@ export const dispatchRide = onDocumentCreated(
 
     const rideRef = snap.ref;
     const config = await getAppConfig();
-    const pickup = ride.pickup as Place;
+    const pickup = ride.pickup as Place | undefined;
+    if (!pickup || typeof pickup.lat !== "number" || typeof pickup.lng !== "number") {
+      logger.warn("Course sans point de départ valide, recherche ignorée", { rideId: snap.id });
+      return;
+    }
     const vehicleClass = ride.vehicleClass as VehicleClass;
 
     const candidates = await findNearbyDrivers(pickup, vehicleClass, config.searchRadiusKm);

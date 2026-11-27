@@ -79,7 +79,10 @@ describe("Chauffeurs (drivers)", () => {
   test("inscription seulement avec le statut pending", async () => {
     const ctx = env.authenticatedContext("nouveau").firestore();
     await assertFails(setDoc(doc(ctx, "drivers/nouveau"), { name: "X", status: "approved" }));
-    await assertSucceeds(setDoc(doc(ctx, "drivers/nouveau"), { name: "X", status: "pending" }));
+    await assertSucceeds(setDoc(doc(ctx, "drivers/nouveau"), { name: "X", status: "pending", vehicleClass: "standard" }));
+    // La gamme est obligatoire et doit être valide.
+    await assertFails(setDoc(doc(ctx, "drivers/nouveau"), { name: "X", status: "pending" }));
+    await assertFails(setDoc(doc(ctx, "drivers/nouveau"), { name: "X", status: "pending", vehicleClass: "camion" }));
   });
   test("ne peut pas modifier son statut ni sa note", async () => {
     await assertFails(updateDoc(doc(driver(), `drivers/${DRIVER}`), { status: "suspended" }));
