@@ -50,3 +50,10 @@ GoogleService-Info.plist
 .env
 *.jks
 key.properties
+
+# Déploiement (jetons / config locale)
+.netlify/
+.wrangler/
+wrangler.jsonc
+*.apk
+.kotlin/
