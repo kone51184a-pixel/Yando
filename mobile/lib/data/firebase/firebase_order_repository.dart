@@ -1,6 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 
+import '../geo_point.dart';
 import '../models.dart';
 import '../order_models.dart';
 import '../order_repository.dart';
@@ -67,9 +70,11 @@ LiveRide? liveRideFrom(DocumentSnapshot<Map<String, dynamic>> snap) {
 }
 
 class FirebaseOrderRepository implements OrderRepository {
-  FirebaseOrderRepository({FirebaseFirestore? firestore})
-    : _db = firestore ?? FirebaseFirestore.instance;
+  FirebaseOrderRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _db = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
   final FirebaseFirestore _db;
+  final FirebaseAuth _auth;
 
   @override
   Future<CreatedRide> createRide({
@@ -114,6 +119,47 @@ class FirebaseOrderRepository implements OrderRepository {
   @override
   Stream<LiveRide?> watchRide(String rideId) =>
       _db.doc('rides/$rideId').snapshots().map(liveRideFrom);
+
+  @override
+  Stream<LiveRide?> watchCurrentRide() {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return Stream.value(null);
+    return _db
+        .collection('rides')
+        .where('passengerId', isEqualTo: uid)
+        .where(
+          'status',
+          whereIn: [
+            'searching',
+            'driver_assigned',
+            'driver_arrived',
+            'in_progress',
+          ],
+        )
+        .limit(1)
+        .snapshots()
+        .map((q) => q.docs.isEmpty ? null : liveRideFrom(q.docs.first));
+  }
+
+  @override
+  Stream<String?> watchPin(String rideId) => _db
+      .doc('rides/$rideId/private/pin')
+      .snapshots()
+      .map((s) => s.data()?['pin'] as String?);
+
+  @override
+  Stream<GeoPoint?> watchDriverLocation(String driverId) => FirebaseDatabase
+      .instance
+      .ref('driverLocations/$driverId')
+      .onValue
+      .map((event) {
+        final v = event.snapshot.value;
+        if (v is! Map || v['online'] == false) return null;
+        final lat = v['lat'];
+        final lng = v['lng'];
+        if (lat is! num || lng is! num) return null;
+        return GeoPoint(lat.toDouble(), lng.toDouble());
+      });
 
   @override
   Future<OrderConfig> getConfig() async {

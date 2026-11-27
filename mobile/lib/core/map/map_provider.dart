@@ -1,14 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/geo_point.dart';
 import 'osm_map_provider.dart';
 
-/// Point géographique, indépendant du fournisseur de carte.
-class GeoPoint {
-  const GeoPoint(this.lat, this.lng);
-  final double lat;
-  final double lng;
-}
+export '../../data/geo_point.dart';
 
 /// Repère posé sur la carte (le widget [child] est centré sur [point]).
 class MapPin {

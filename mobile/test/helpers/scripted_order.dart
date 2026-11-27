@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:yando_passager/data/geo_point.dart';
 import 'package:yando_passager/data/models.dart';
 import 'package:yando_passager/data/order_models.dart';
 import 'package:yando_passager/data/order_repository.dart';
@@ -14,6 +15,19 @@ class ScriptedOrder implements OrderRepository {
   LiveRide? last;
   int cancelCalls = 0;
   String? lastRideId;
+
+  /// Code PIN renvoyé par `watchPin`.
+  String? pin = '4821';
+
+  /// Frais renvoyés par `cancelRide`.
+  int cancelFee = 0;
+  GeoPoint? lastLocation;
+  final _location = StreamController<GeoPoint?>.broadcast();
+
+  void emitLocation(GeoPoint? p) {
+    lastLocation = p;
+    _location.add(p);
+  }
 
   void emit(LiveRide? r) {
     last = r;
@@ -79,6 +93,27 @@ class ScriptedOrder implements OrderRepository {
   }
 
   @override
+  Stream<LiveRide?> watchCurrentRide() => Stream<LiveRide?>.multi((sink) {
+    final r = last;
+    sink.add(r != null && r.state.isActive ? r : null);
+    final sub = _controller.stream.listen(
+      (v) => sink.add(v != null && v.state.isActive ? v : null),
+    );
+    sink.onCancel = sub.cancel;
+  });
+
+  @override
+  Stream<String?> watchPin(String rideId) => Stream<String?>.value(pin);
+
+  @override
+  Stream<GeoPoint?> watchDriverLocation(String driverId) =>
+      Stream<GeoPoint?>.multi((sink) {
+        sink.add(lastLocation);
+        final sub = _location.stream.listen(sink.add);
+        sink.onCancel = sub.cancel;
+      });
+
+  @override
   Future<OrderConfig> getConfig() async => const OrderConfig(
     searchSeconds: 75,
     freeCancelSeconds: 120,
@@ -103,6 +138,6 @@ class ScriptedOrder implements OrderRepository {
         ),
       );
     }
-    return 0;
+    return cancelFee;
   }
 }

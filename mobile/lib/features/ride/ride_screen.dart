@@ -11,6 +11,7 @@ import '../../data/providers.dart';
 import '../../data/ride_models.dart';
 import 'ended_view.dart';
 import 'searching_view.dart';
+import 'trip_view.dart';
 
 /// Suivi d'une course : l'écran affiché dépend du statut (`rides/{id}.status`).
 class RideScreen extends ConsumerWidget {
@@ -32,8 +33,11 @@ class RideScreen extends ConsumerWidget {
             return switch (r.state) {
               RideState.searching => SearchingView(ride: r),
               RideState.noDriver || RideState.cancelled => EndedView(ride: r),
-              // Chauffeur en route, course en cours, fin : étapes suivantes.
-              _ => Center(
+              RideState.driverAssigned ||
+              RideState.driverArrived ||
+              RideState.inProgress => TripView(ride: r),
+              // Fin de course (note) : écran suivant.
+              RideState.completed => Center(
                 child: Text(S.rideInProgressSoon, style: AppText.body),
               ),
             };

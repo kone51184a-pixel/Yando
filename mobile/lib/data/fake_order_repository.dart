@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'geo_point.dart';
 import 'models.dart';
 import 'order_models.dart';
 import 'order_repository.dart';
@@ -18,6 +19,7 @@ class FakeOrderRepository implements OrderRepository {
   final Duration step;
 
   final _controllers = <String, StreamController<LiveRide?>>{};
+  final _currentController = StreamController<LiveRide?>.broadcast();
   final _rides = <String, LiveRide>{};
   final _timers = <Timer>[];
 
@@ -93,6 +95,7 @@ class FakeOrderRepository implements OrderRepository {
   void _emit(LiveRide r) {
     _rides[r.id] = r;
     _controllers[r.id]?.add(r);
+    _currentController.add(r.state.isActive ? r : null);
   }
 
   @override
@@ -105,6 +108,37 @@ class FakeOrderRepository implements OrderRepository {
       sink.add(_rides[rideId]);
       final sub = c.stream.listen(sink.add);
       sink.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Stream<LiveRide?> watchCurrentRide() {
+    return Stream<LiveRide?>.multi((sink) {
+      LiveRide? active;
+      for (final r in _rides.values) {
+        if (r.state.isActive) active = r;
+      }
+      sink.add(active);
+      final sub = _currentController.stream.listen(sink.add);
+      sink.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Stream<String?> watchPin(String rideId) => Stream<String?>.value('4821');
+
+  @override
+  Stream<GeoPoint?> watchDriverLocation(String driverId) {
+    // Le chauffeur avance doucement dans Bamako (démonstration).
+    GeoPoint at(int i) =>
+        GeoPoint(12.6392 + 0.0004 * (i % 25), -8.0029 + 0.0003 * (i % 25));
+    return Stream<GeoPoint?>.multi((sink) {
+      var i = 0;
+      sink.add(at(i));
+      final t = Timer.periodic(const Duration(seconds: 1), (_) {
+        sink.add(at(++i));
+      });
+      sink.onCancel = t.cancel;
     });
   }
 

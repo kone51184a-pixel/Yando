@@ -1,3 +1,4 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -15,11 +16,13 @@ Future<void> initFirebase() async {
         appId: '1:000000000000:android:0000000000000000',
         messagingSenderId: '000000000000',
         projectId: 'demo-vtc-bamako',
+        databaseURL: 'https://demo-vtc-bamako-default-rtdb.firebaseio.com',
       ),
     );
     const host = '10.0.2.2'; // le PC vu depuis l'émulateur Android
     await FirebaseAuth.instance.useAuthEmulator(host, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(host, 8085);
+    FirebaseDatabase.instance.useDatabaseEmulator(host, 9000);
     functions.useFunctionsEmulator(host, 5001);
   } else {
     // Utilise google-services.json (à ajouter quand le projet Firebase existera).

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/map/map_pins.dart';
 import '../../core/map/map_provider.dart';
 import '../../core/theme/theme.dart';
 import '../../data/models.dart';
@@ -60,9 +61,9 @@ class _MapPreviewState extends ConsumerState<MapPreview> {
                   center: _start,
                   zoom: 13,
                   pins: [
-                    const MapPin(point: _start, child: _StartPin()),
+                    const MapPin(point: _start, child: StartPin()),
                     if (end != null)
-                      MapPin(point: end, size: 26, child: const _EndPin()),
+                      MapPin(point: end, size: 26, child: const EndPin()),
                   ],
                   // Ligne droite en attendant l'itinéraire réel (estimatePrice).
                   dashedRoute: end == null ? const [] : [_start, end],
@@ -93,53 +94,6 @@ class _MapPreviewState extends ConsumerState<MapPreview> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _StartPin extends StatelessWidget {
-  const _StartPin();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.surface, width: 2),
-        boxShadow: const [
-          BoxShadow(color: AppColors.shadowNavy, blurRadius: 6),
-        ],
-      ),
-      child: Center(
-        child: Container(
-          width: 7,
-          height: 7,
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            shape: BoxShape.circle,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EndPin extends StatelessWidget {
-  const _EndPin();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.orange,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.surface, width: 2),
-        boxShadow: const [
-          BoxShadow(color: AppColors.shadowOrange, blurRadius: 6),
-        ],
-      ),
-      child: const Icon(Icons.place_outlined, size: 14, color: Colors.white),
     );
   }
 }

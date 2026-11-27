@@ -19,6 +19,21 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
+  void initState() {
+    super.initState();
+    // À l'ouverture : si une course est en cours, on la reprend (une seule fois).
+    ref.listenManual(activeRideProvider, fireImmediately: true, (_, next) {
+      if (ref.read(rideResumeDoneProvider) || !next.hasValue) return;
+      ref.read(rideResumeDoneProvider.notifier).set();
+      final ride = next.value;
+      if (ride == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.push(Routes.rideOf(ride.id));
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider);
     return Scaffold(

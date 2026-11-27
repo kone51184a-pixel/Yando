@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data_mode.dart';
 import 'fake_order_repository.dart';
+import 'geo_point.dart';
 import 'fake_repositories.dart';
 import 'firebase/firebase_auth_repository.dart';
 import 'firebase/firebase_data_repositories.dart';
@@ -51,6 +52,23 @@ final rideProvider = StreamProvider.autoDispose.family<LiveRide?, String>(
   (ref, id) => ref.watch(orderRepositoryProvider).watchRide(id),
 );
 
+/// La course active du passager, pour la reprendre à l'ouverture de l'app.
+final activeRideProvider = StreamProvider.autoDispose<LiveRide?>(
+  (ref) => ref.watch(orderRepositoryProvider).watchCurrentRide(),
+);
+
+/// Code PIN de la course (`rides/{id}/private/pin`).
+final pinProvider = StreamProvider.autoDispose.family<String?, String>(
+  (ref, rideId) => ref.watch(orderRepositoryProvider).watchPin(rideId),
+);
+
+/// Position du chauffeur (`driverLocations/{id}`).
+final driverLocationProvider = StreamProvider.autoDispose
+    .family<GeoPoint?, String>(
+      (ref, driverId) =>
+          ref.watch(orderRepositoryProvider).watchDriverLocation(driverId),
+    );
+
 /// Réglages du serveur : durée de recherche, annulation gratuite, frais.
 final orderConfigProvider = FutureProvider<OrderConfig>(
   (ref) => ref.watch(orderRepositoryProvider).getConfig(),
@@ -74,3 +92,12 @@ final estimateProvider = FutureProvider.autoDispose
             dropoffLng: dropoff.lng,
           );
     });
+
+class _Flag extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void set() => state = true;
+}
+
+/// Vrai une fois la reprise d'une course en cours vérifiée à l'ouverture.
+final rideResumeDoneProvider = NotifierProvider<_Flag, bool>(_Flag.new);

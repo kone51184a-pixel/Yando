@@ -146,4 +146,17 @@ abstract final class S {
   static const price = 'Prix';
   static const pendingFeesShort = "Frais d'annulation en attente";
   static const rideInProgressSoon = 'Suivi de la course…';
+  static const tripAssignedTitle = 'Votre chauffeur arrive';
+  static const tripArrivedTitle = 'Votre chauffeur est là';
+  static const tripInProgressTitle = 'Course en cours';
+  static const pinTitle = 'CODE PIN';
+  static const pinHint = 'Donnez ce code au chauffeur pour démarrer la course.';
+  static const cancelConfirmTitle = 'Annuler la course ?';
+  static const cancelWarningFree = "L'annulation est gratuite pour le moment.";
+  static String cancelWarningFee(String amount) =>
+      'Le délai gratuit est dépassé : $amount de frais seront ajoutés à votre prochaine course.';
+  static const cancelKeep = 'Non, garder la course';
+  static const cancelYes = 'Oui, annuler';
+  static String cancelFeeCharged(String amount) =>
+      "Frais d'annulation : $amount, à payer avec votre prochaine course.";
 }
