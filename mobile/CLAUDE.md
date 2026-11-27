@@ -8,7 +8,8 @@ mêmes couleurs, mêmes textes, mêmes espacements, mêmes icônes, mêmes arron
 Ne rien « améliorer », ne rien ajouter visuellement. Un doute → on demande à Ali, on n'invente pas.
 
 ## Ce qui est à construire
-Application **passager** seulement (Flutter, Android d'abord). L'app chauffeur est faite par l'autre développeur.
+Application **passager** (Flutter, Android d'abord). L'app chauffeur est un second projet, `../chauffeur`, qui reprend
+`lib/core` et la connexion (voir « Version 1 » plus bas).
 Le serveur est prêt dans `../backend` (Firebase). Le contrat complet est dans `../docs/API.md` : **c'est la référence**
 pour les noms de fonctions, les champs et les statuts. Ne jamais recalculer un prix dans l'app : il vient du serveur.
 
@@ -25,7 +26,7 @@ pour les noms de fonctions, les champs et les statuts. Ne jamais recalculer un p
 ## Écrans (dans l'ordre des maquettes)
 1. **Intro** (`01`) : fond bleu, « Votre ville, plus proche. », puces Simple / Local / Sécurisé, boutons « Se connecter » et « Accéder à la démo ».
 2. **Connexion téléphone** (`02`) : préfixe +223, champ « 00 00 00 00 », bouton « Recevoir le code » (désactivé tant que le numéro est incomplet), « Continuer avec le compte démo ».
-3. **Vérification** (`03`) : code à 4 chiffres, « Renvoyer le code », « Obtenir de l'aide », « Vérifier et continuer ».
+3. **Vérification** (`03`) : code à **6 chiffres** (Firebase envoie 6 chiffres ; la maquette en montrait 4), « Renvoyer le code », « Obtenir de l'aide », « Vérifier et continuer ».
 4. **Accueil** (`04`) : « Bonjour, <prénom> », carte avec départ/destination, « Où allez-vous ? », destinations populaires, « Recentrer sur ma position », barre d'onglets Accueil / Courses / Profil.
 5. **Mes courses** (`05`) : résumé du mois (nombre de courses + total FCFA), historique avec statut (Terminée / Annulée).
 6. **Détail d'une course** (`06`) : feuille du bas (catégorie, départ → arrivée, montant, « Consulter le reçu »).
@@ -33,8 +34,19 @@ pour les noms de fonctions, les champs et les statuts. Ne jamais recalculer un p
 
 Les mentions « PROTOTYPE SIMULÉ », « TESTER LE RÉSEAU », « Aucun SMS réel… » et le code démo « 4827 » appartiennent à la
 **maquette** : ne les mets pas dans la vraie app. Le mode démo n'existe que si on le demande plus tard.
-Les écrans de commande (choix de gamme, recherche de chauffeur, course en cours, PIN, notation, chat) n'ont pas encore de maquette :
-**ne pas les inventer**, attendre les maquettes du designer.
+## Version 1 (décision d'Ali) : Android seulement, espèces seulement
+Objectif : une version 1 qui marche de bout en bout. Hors périmètre pour l'instant : chat, partage de trajet, reçu,
+pourboire, Mobile Money.
+
+**Écrans sans maquette** (commande, recherche du chauffeur, course en cours, fin de course, « Votre nom », et tout l'app
+chauffeur) : on les crée nous-mêmes, **dans le style existant** — mêmes composants (`lib/core/widgets`), même thème
+(`lib/core/theme`), **aucune nouvelle couleur**. Chacun est listé dans `../docs/ECRANS_A_VALIDER.md` avec une capture,
+pour validation par le client/designer. Ne pas le présenter comme « conforme à une maquette ».
+
+Les écrans passager sont codés dans l'ordre : commande → recherche du chauffeur → chauffeur en route / en cours →
+fin de course (note 1 à 5) → « Votre nom ». Ensuite l'app chauffeur dans `../chauffeur` (second projet Flutter, mêmes
+`lib/core` et connexion). Un commit + un push par écran. Le contrat des fonctions et des statuts est `../docs/API.md` ;
+si le backend doit changer, le dire tout de suite à Ali.
 
 ## Branchement au serveur (voir `../docs/API.md`)
 - Connexion : Firebase Auth par numéro de téléphone (SMS réel). Prévoir un **plan B** si le SMS n'arrive pas (« Obtenir de l'aide »).
