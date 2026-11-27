@@ -19,6 +19,8 @@ Version 1 : Android seulement, espèces seulement. Pas de chat, de partage, de r
 | B1 | Chauffeur | Connexion par téléphone (mêmes écrans que le passager, titre « Connexion chauffeur », code à 6 chiffres) | créé, à valider | à ajouter |
 | B2 | Chauffeur | Inscription : nom, véhicule (modèle, couleur, plaque), gamme, 3 documents obligatoires + photo de profil facultative ; « Dossier en cours de vérification » ; « Dossier refusé » / « Compte suspendu » avec motif | créé, à valider | à ajouter |
 
+| B3 | Chauffeur | Accueil : carte, « Vous êtes hors ligne / en ligne », bouton « Passer en ligne / hors ligne », messages si localisation refusée ou GPS éteint | créé, à valider | à ajouter |
+
 *(Captures prises sur l'émulateur Android Pixel_5, app branchée sur les émulateurs Firebase, dans `docs/captures/`. Restent à capturer : « Sécurité et confidentialité », « Modifier mon nom », feuille d'annulation.)*
 
 ## À trancher avec le client

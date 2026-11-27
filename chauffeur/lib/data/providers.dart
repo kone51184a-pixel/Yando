@@ -6,6 +6,9 @@ import 'fake_auth_repository.dart';
 import 'fake_driver_repository.dart';
 import 'firebase/firebase_auth_repository.dart';
 import 'firebase/firebase_driver_repository.dart';
+import 'firebase/firebase_presence_repository.dart';
+import 'location_service.dart';
+import 'presence_repository.dart';
 import 'models.dart';
 import 'repositories.dart';
 
@@ -28,4 +31,13 @@ final photoPickerProvider = Provider<PhotoPicker>(
 /// Le dossier du chauffeur (`drivers/{uid}`), `null` avant l'inscription.
 final driverAccountProvider = StreamProvider.autoDispose<DriverAccount?>(
   (ref) => ref.watch(driverRepositoryProvider).watchAccount(),
+);
+
+final locationServiceProvider = Provider<LocationService>(
+  (ref) => useFakeData ? FakeLocationService() : GeolocatorLocationService(),
+);
+
+final presenceRepositoryProvider = Provider<PresenceRepository>(
+  (ref) =>
+      useFakeData ? FakePresenceRepository() : FirebasePresenceRepository(),
 );

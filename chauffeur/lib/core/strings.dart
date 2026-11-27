@@ -73,4 +73,19 @@ abstract final class S {
   static const suspendedTitle = 'Compte suspendu';
   static const suspendedHint = 'Contactez-nous pour réactiver votre compte.';
   static const reasonLabel = 'Motif';
+
+  // Accueil chauffeur
+  static const hello = 'Bonjour,';
+  static const offlineTitle = 'Vous êtes hors ligne';
+  static const offlineHint = 'Passez en ligne pour recevoir des courses.';
+  static const onlineTitle = 'Vous êtes en ligne';
+  static const onlineHint = 'Vous recevez les courses proches de vous.';
+  static const goOnline = 'Passer en ligne';
+  static const goOffline = 'Passer hors ligne';
+  static const problemPermission =
+      'Autorisez la localisation de l’appareil pour passer en ligne.';
+  static const problemGps =
+      'Activez le GPS de votre téléphone pour passer en ligne.';
+  static const problemNetwork =
+      'Impossible de passer en ligne. Vérifiez votre connexion et réessayez.';
 }
