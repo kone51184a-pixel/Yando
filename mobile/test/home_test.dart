@@ -74,4 +74,16 @@ void main() {
     );
     expect(map.moves.last.lat, bamakoCenter.lat);
   });
+
+  testWidgets('Accueil : l\'icône de profil ouvre l\'onglet Profil', (
+    tester,
+  ) async {
+    await _openHome(tester);
+    await tester.tap(find.byIcon(Icons.person_outline).first);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text(S.myProfile), findsOneWidget);
+    expect(find.text(S.information), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1)); // laisse finir les données fictives
+  });
 }

@@ -108,17 +108,22 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            width: 42,
-            height: 42,
-            decoration: const BoxDecoration(
-              color: AppColors.chip,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.person_outline,
-              size: 20,
-              color: AppColors.navy,
+          // Ouvre l'onglet Profil, comme sur la maquette.
+          Material(
+            color: AppColors.chip,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => context.go(Routes.profile),
+              child: const SizedBox(
+                width: 42,
+                height: 42,
+                child: Icon(
+                  Icons.person_outline,
+                  size: 20,
+                  color: AppColors.navy,
+                ),
+              ),
             ),
           ),
         ],
