@@ -30,8 +30,8 @@ final pricingRepositoryProvider = Provider<PricingRepository>(
   (ref) => useFakeData ? FakePricingRepository() : FirebasePricingRepository(),
 );
 
-final profileProvider = FutureProvider.autoDispose<UserProfile>(
-  (ref) => ref.watch(profileRepositoryProvider).getProfile(),
+final profileProvider = StreamProvider.autoDispose<UserProfile>(
+  (ref) => ref.watch(profileRepositoryProvider).watchProfile(),
 );
 final ridesProvider = FutureProvider.autoDispose<List<Ride>>(
   (ref) => ref.watch(ridesRepositoryProvider).listRides(),

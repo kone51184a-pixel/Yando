@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yando_passager/core/strings.dart';
@@ -14,14 +16,32 @@ class _NewUser implements ProfileRepository {
   String name = defaultPassengerName;
   bool fail = false;
 
+  /// Faux tant que le profil n'est pas créé (le serveur le crée juste après la connexion).
+  bool exists = true;
+  final _changes = StreamController<UserProfile>.broadcast();
+  UserProfile get _profile => UserProfile(name: name, phone: '70000000');
+
   @override
-  Future<UserProfile> getProfile() async =>
-      UserProfile(name: name, phone: '70000000');
+  Future<UserProfile> getProfile() async => _profile;
+
+  @override
+  Stream<UserProfile> watchProfile() => Stream<UserProfile>.multi((sink) {
+    if (exists) sink.add(_profile);
+    final sub = _changes.stream.listen(sink.add);
+    sink.onCancel = sub.cancel;
+  });
+
+  /// Simule la création tardive du profil.
+  void create() {
+    exists = true;
+    _changes.add(_profile);
+  }
 
   @override
   Future<void> updateName(String n) async {
     if (fail) throw Exception('réseau');
     name = n;
+    _changes.add(_profile);
   }
 }
 
@@ -97,5 +117,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.yourNameSubtitle), findsNothing);
     expect(find.text(S.newTrip), findsOneWidget);
+  });
+
+  testWidgets('Profil créé juste après la connexion : « Votre nom » apparaît', (
+    tester,
+  ) async {
+    // Régression trouvée sur émulateur : l'accueil s'ouvre avant que le profil
+    // existe ; il ne doit pas rester bloqué sans prénom.
+    final repo = _NewUser()..exists = false;
+    await pumpApp(
+      tester,
+      signedIn: true,
+      overrides: [profileRepositoryProvider.overrideWithValue(repo)],
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text(S.yourNameSubtitle), findsNothing);
+    expect(find.text(S.newTrip), findsOneWidget);
+
+    repo.create();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text(S.yourNameSubtitle), findsOneWidget);
   });
 }

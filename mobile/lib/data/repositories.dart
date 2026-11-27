@@ -23,6 +23,10 @@ abstract interface class AuthRepository {
 abstract interface class ProfileRepository {
   Future<UserProfile> getProfile();
 
+  /// Profil en temps réel : émet dès que `users/{uid}` existe (il est créé juste
+  /// après la connexion) puis à chaque changement.
+  Stream<UserProfile> watchProfile();
+
   /// Met à jour `users/{uid}.name` (1 à 80 caractères).
   Future<void> updateName(String name);
 }

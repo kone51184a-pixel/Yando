@@ -44,10 +44,20 @@ class FakeProfileRepository implements ProfileRepository {
     return UserProfile(name: _name, phone: '70000000');
   }
 
+  final _changes = StreamController<UserProfile>.broadcast();
+
+  @override
+  Stream<UserProfile> watchProfile() => Stream<UserProfile>.multi((sink) {
+    getProfile().then(sink.add);
+    final sub = _changes.stream.listen(sink.add);
+    sink.onCancel = sub.cancel;
+  });
+
   @override
   Future<void> updateName(String name) async {
     await Future<void>.delayed(_delay);
     _name = name;
+    _changes.add(UserProfile(name: _name, phone: '70000000'));
   }
 }
 

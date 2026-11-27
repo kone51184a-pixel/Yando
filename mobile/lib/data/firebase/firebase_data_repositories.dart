@@ -45,6 +45,20 @@ class FirebaseProfileRepository implements ProfileRepository {
   }
 
   @override
+  Stream<UserProfile> watchProfile() => _db
+      .doc('users/${_uid(_auth)}')
+      .snapshots()
+      // Le document est créé juste après la connexion : on attend qu'il existe.
+      .where((s) => s.exists)
+      .map((s) {
+        final d = s.data()!;
+        return UserProfile(
+          name: (d['name'] as String?) ?? defaultPassengerName,
+          phone: ((d['phone'] as String?) ?? '').replaceFirst('+223', ''),
+        );
+      });
+
+  @override
   Future<void> updateName(String name) =>
       _db.doc('users/${_uid(_auth)}').update({'name': name});
 }
