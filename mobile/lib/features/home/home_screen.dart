@@ -180,7 +180,7 @@ class _TripCard extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           InkWell(
-            onTap: () {},
+            onTap: () => ref.read(recenterRequestProvider.notifier).bump(),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(

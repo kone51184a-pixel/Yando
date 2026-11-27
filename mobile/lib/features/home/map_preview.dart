@@ -5,8 +5,9 @@ import '../../core/map/map_pins.dart';
 import '../../core/map/map_provider.dart';
 import '../../core/theme/theme.dart';
 import '../../data/models.dart';
+import '../../data/providers.dart';
 
-/// Carte de l'accueil : position de départ, destination choisie et bouton
+/// Carte de l'accueil : position du passager, destination choisie et bouton
 /// « recentrer ». Le fournisseur de carte vient de [mapProviderProvider].
 class MapPreview extends ConsumerStatefulWidget {
   const MapPreview({super.key, this.height = 215, this.destination});
@@ -19,9 +20,6 @@ class MapPreview extends ConsumerStatefulWidget {
 
 class _MapPreviewState extends ConsumerState<MapPreview> {
   late final MapViewController _controller;
-
-  // Pas encore de géolocalisation : le départ est le centre de Bamako.
-  static const _start = bamakoCenter;
 
   @override
   void initState() {
@@ -44,8 +42,22 @@ class _MapPreviewState extends ConsumerState<MapPreview> {
     super.dispose();
   }
 
+  void _recenter() {
+    final p = ref.read(positionProvider).value?.point;
+    _controller.moveTo(p ?? bamakoCenter, zoom: 14);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // La carte se centre sur la position dès qu'elle est connue.
+    ref.listen(positionProvider, (_, next) {
+      final p = next.value?.point;
+      if (p != null) _controller.moveTo(p, zoom: 14);
+    });
+    // « Recentrer sur ma position » (lien de la carte du trajet).
+    ref.listen(recenterRequestProvider, (_, _) => _recenter());
+
+    final start = ref.watch(positionProvider).value?.point;
     final d = widget.destination;
     final end = d == null ? null : GeoPoint(d.lat, d.lng);
     return SizedBox(
@@ -58,15 +70,18 @@ class _MapPreviewState extends ConsumerState<MapPreview> {
                 .watch(mapProviderProvider)
                 .build(
                   controller: _controller,
-                  center: _start,
-                  zoom: 13,
+                  center: start ?? bamakoCenter,
+                  zoom: start == null ? 13 : 14,
                   pins: [
-                    const MapPin(point: _start, child: StartPin()),
+                    if (start != null)
+                      MapPin(point: start, child: const StartPin()),
                     if (end != null)
                       MapPin(point: end, size: 26, child: const EndPin()),
                   ],
                   // Ligne droite en attendant l'itinéraire réel (estimatePrice).
-                  dashedRoute: end == null ? const [] : [_start, end],
+                  dashedRoute: (start == null || end == null)
+                      ? const []
+                      : [start, end],
                 ),
           ),
           Positioned(
@@ -79,7 +94,7 @@ class _MapPreviewState extends ConsumerState<MapPreview> {
               shadowColor: AppColors.shadowNavy,
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => _controller.moveTo(_start, zoom: 13),
+                onTap: _recenter,
                 child: const SizedBox(
                   width: 36,
                   height: 36,

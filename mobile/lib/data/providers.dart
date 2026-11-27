@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data_mode.dart';
 import 'fake_order_repository.dart';
 import 'geo_point.dart';
+import 'location_service.dart';
 import 'fake_repositories.dart';
 import 'firebase/firebase_auth_repository.dart';
 import 'firebase/firebase_data_repositories.dart';
@@ -74,15 +75,37 @@ final orderConfigProvider = FutureProvider<OrderConfig>(
   (ref) => ref.watch(orderRepositoryProvider).getConfig(),
 );
 
-/// Départ de la course. Pas encore de géolocalisation : centre de Bamako.
-final pickupPointProvider = Provider<({double lat, double lng})>(
-  (ref) => (lat: 12.6392, lng: -8.0029),
+final locationServiceProvider = Provider<LocationService>(
+  (ref) => useFakeData ? FakeLocationService() : GeolocatorLocationService(),
 );
+
+/// Position du passager : c'est le point de départ de la course.
+/// Demande l'autorisation si besoin ; en cas de refus, le problème est connu
+/// (les écrans affichent un message clair).
+final positionProvider = FutureProvider<PositionResult>((ref) async {
+  final service = ref.watch(locationServiceProvider);
+  switch (await service.ensureAccess()) {
+    case LocationAccess.denied:
+      return const PositionResult.problem(PositionProblem.denied);
+    case LocationAccess.deniedForever:
+      return const PositionResult.problem(PositionProblem.deniedForever);
+    case LocationAccess.disabled:
+      return const PositionResult.problem(PositionProblem.gpsDisabled);
+    case LocationAccess.granted:
+      break;
+  }
+  try {
+    return PositionResult.ok(await service.current());
+  } catch (_) {
+    return const PositionResult.problem(PositionProblem.unavailable);
+  }
+});
 
 /// Estimation de prix (fonction serveur `estimatePrice`) pour une destination.
 final estimateProvider = FutureProvider.autoDispose
-    .family<PriceEstimate, ({double lat, double lng})>((ref, dropoff) {
-      final pickup = ref.watch(pickupPointProvider);
+    .family<PriceEstimate, ({double lat, double lng})>((ref, dropoff) async {
+      final pickup = (await ref.watch(positionProvider.future)).point;
+      if (pickup == null) throw StateError('Position inconnue.');
       return ref
           .watch(pricingRepositoryProvider)
           .estimatePrice(
@@ -101,3 +124,12 @@ class _Flag extends Notifier<bool> {
 
 /// Vrai une fois la reprise d'une course en cours vérifiée à l'ouverture.
 final rideResumeDoneProvider = NotifierProvider<_Flag, bool>(_Flag.new);
+
+class _Counter extends Notifier<int> {
+  @override
+  int build() => 0;
+  void bump() => state++;
+}
+
+/// Demande de recentrage de la carte sur la position du passager.
+final recenterRequestProvider = NotifierProvider<_Counter, int>(_Counter.new);

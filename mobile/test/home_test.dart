@@ -84,6 +84,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.myProfile), findsOneWidget);
     expect(find.text(S.information), findsOneWidget);
-    await tester.pump(const Duration(seconds: 1)); // laisse finir les données fictives
+    await tester.pump(
+      const Duration(seconds: 1),
+    ); // laisse finir les données fictives
   });
 }

@@ -124,6 +124,16 @@ abstract final class S {
   static const orderTooMany =
       'Trop de commandes en peu de temps. Réessayez dans quelques minutes.';
   static const orderActiveRide = 'Vous avez déjà une course en cours.';
+  static const locating = 'Localisation en cours…';
+  static const positionDenied =
+      'Nous avons besoin de votre position pour que le chauffeur vous retrouve. Autorisez la localisation.';
+  static const positionDeniedForever =
+      'La localisation est bloquée pour Yando Express. Autorisez-la dans les réglages du téléphone.';
+  static const positionGpsOff =
+      'Le GPS de votre téléphone est éteint. Activez-le pour indiquer où vous êtes.';
+  static const positionUnavailable =
+      'Votre position est introuvable pour le moment. Vérifiez le GPS puis réessayez.';
+  static const openSettings = 'Ouvrir les réglages';
   static String distanceDuration(String km, int min) => '$km km • $min min';
 
   // Suivi de la course (écrans sans maquette)

@@ -10,6 +10,7 @@ import '../../core/widgets/async_view.dart';
 import '../../core/widgets/back_button_square.dart';
 import '../../core/widgets/buttons.dart';
 import '../../data/models.dart';
+import '../../data/location_service.dart';
 import '../../data/order_models.dart';
 import '../../data/providers.dart';
 
@@ -36,6 +37,10 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   void initState() {
     super.initState();
     _destination = widget.initial;
+    // Position à jour pour le départ (redemande l'autorisation si elle a été refusée).
+    Future.microtask(() {
+      if (mounted) ref.invalidate(positionProvider);
+    });
   }
 
   @override
@@ -53,12 +58,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
 
   Future<void> _order() async {
     final dest = _destination;
-    if (dest == null) return;
+    final pickup = ref.read(positionProvider).value?.point;
+    if (dest == null || pickup == null) return;
     setState(() {
       _ordering = true;
       _error = null;
     });
-    final pickup = ref.read(pickupPointProvider);
     try {
       final created = await ref
           .read(orderRepositoryProvider)
@@ -157,7 +162,11 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                     PrimaryButton(
                       label: S.order,
                       loading: _ordering,
-                      onPressed: _order,
+                      // Pas de commande sans position de départ.
+                      onPressed:
+                          ref.watch(positionProvider).value?.point != null
+                          ? _order
+                          : null,
                     ),
                   ],
                 ),
@@ -174,6 +183,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
     final landmarks = ref.watch(landmarksProvider);
     return [
       const _TripCard(destinationName: null),
+      ..._positionNotice(),
       const SizedBox(height: 16),
       _SearchField(controller: _search, onChanged: (_) => setState(() {})),
       const SizedBox(height: 18),
@@ -212,10 +222,34 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
 
   // ---- Étape 2 : gamme, prix, paiement --------------------------------
 
+  /// Message clair si la position est refusée, GPS éteint ou introuvable ;
+  /// « Localisation en cours… » pendant la recherche.
+  List<Widget> _positionNotice() {
+    final position = ref.watch(positionProvider);
+    if (position.isLoading) {
+      return [
+        const SizedBox(height: 12),
+        Text(S.locating, style: AppText.labelMuted),
+      ];
+    }
+    final problem = position.value?.problem;
+    if (problem == null) return const [];
+    return [
+      const SizedBox(height: 12),
+      _PositionProblem(
+        problem: problem,
+        onRetry: () => ref.invalidate(positionProvider),
+        onSettings: () => ref.read(locationServiceProvider).openSettings(),
+      ),
+    ];
+  }
+
   List<Widget> _chooseRide(Landmark dest) {
-    final estimate = ref.watch(
-      estimateProvider((lat: dest.lat, lng: dest.lng)),
-    );
+    final position = ref.watch(positionProvider);
+    final hasPosition = position.value?.point != null;
+    final estimate = hasPosition
+        ? ref.watch(estimateProvider((lat: dest.lat, lng: dest.lng)))
+        : null;
     return [
       _TripCard(
         destinationName: dest.name,
@@ -224,40 +258,42 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
           _error = null;
         }),
       ),
+      ..._positionNotice(),
       const SizedBox(height: 18),
-      AsyncView<PriceEstimate>(
-        value: estimate,
-        loadingLabel: S.estimating,
-        onRetry: () =>
-            ref.invalidate(estimateProvider((lat: dest.lat, lng: dest.lng))),
-        builder: (e) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              S.distanceDuration(
-                e.distanceKm.toStringAsFixed(1).replaceAll('.', ','),
-                e.durationMin,
-              ),
-              style: AppText.labelMuted,
-            ),
-            const SizedBox(height: 16),
-            Text(S.chooseRide, style: AppText.eyebrowMuted),
-            const SizedBox(height: 8),
-            for (final c in RideCategory.values)
-              if (e.prices.containsKey(c))
-                _RideOption(
-                  category: c,
-                  price: e.prices[c]!,
-                  selected: c == _category,
-                  onTap: () => setState(() => _category = c),
+      if (estimate != null)
+        AsyncView<PriceEstimate>(
+          value: estimate,
+          loadingLabel: S.estimating,
+          onRetry: () =>
+              ref.invalidate(estimateProvider((lat: dest.lat, lng: dest.lng))),
+          builder: (e) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                S.distanceDuration(
+                  e.distanceKm.toStringAsFixed(1).replaceAll('.', ','),
+                  e.durationMin,
                 ),
-            if (e.pendingFees > 0) ...[
+                style: AppText.labelMuted,
+              ),
+              const SizedBox(height: 16),
+              Text(S.chooseRide, style: AppText.eyebrowMuted),
               const SizedBox(height: 8),
-              _PendingFees(amount: e.pendingFees),
+              for (final c in RideCategory.values)
+                if (e.prices.containsKey(c))
+                  _RideOption(
+                    category: c,
+                    price: e.prices[c]!,
+                    selected: c == _category,
+                    onTap: () => setState(() => _category = c),
+                  ),
+              if (e.pendingFees > 0) ...[
+                const SizedBox(height: 8),
+                _PendingFees(amount: e.pendingFees),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       const SizedBox(height: 18),
       Text(S.payment, style: AppText.eyebrowMuted),
       const SizedBox(height: 8),
@@ -588,6 +624,74 @@ class _CashRow extends StatelessWidget {
             ),
           ),
           const Icon(Icons.check_circle, size: 20, color: AppColors.orange),
+        ],
+      ),
+    );
+  }
+}
+
+/// Position refusée, GPS éteint ou introuvable : message clair + actions.
+class _PositionProblem extends StatelessWidget {
+  const _PositionProblem({
+    required this.problem,
+    required this.onRetry,
+    required this.onSettings,
+  });
+  final PositionProblem problem;
+  final VoidCallback onRetry;
+  final VoidCallback onSettings;
+
+  String get _message => switch (problem) {
+    PositionProblem.denied => S.positionDenied,
+    PositionProblem.deniedForever => S.positionDeniedForever,
+    PositionProblem.gpsDisabled => S.positionGpsOff,
+    PositionProblem.unavailable => S.positionUnavailable,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.chip,
+        borderRadius: BorderRadius.circular(AppDimens.radiusField),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.location_off_outlined,
+                size: 20,
+                color: AppColors.danger,
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(_message, style: AppText.label)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton(
+                onPressed: onRetry,
+                child: Text(
+                  S.retry,
+                  style: AppText.label.copyWith(color: AppColors.orange),
+                ),
+              ),
+              if (problem == PositionProblem.deniedForever)
+                TextButton(
+                  onPressed: onSettings,
+                  child: Text(
+                    S.openSettings,
+                    style: AppText.label.copyWith(color: AppColors.navy),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
