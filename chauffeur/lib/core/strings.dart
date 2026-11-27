@@ -126,6 +126,18 @@ abstract final class S {
   static const pendingFeesLine = 'Frais d’annulation du passager';
   static const yourEarnings = 'Votre gain';
   static const backToHome = 'Retour à l’accueil';
+  // Gains
+  static const myEarnings = 'Mes gains';
+  static const todayLabel = "AUJOURD'HUI";
+  static String ridesCount(int n) => n > 1 ? '$n courses' : '$n course';
+  static const tipsLine = 'Pourboires (comptés à part)';
+  static const commissionTitle = 'COMMISSION À REVERSER';
+  static const commissionHint =
+      'Commission des courses payées en espèces, à reverser à Yando.';
+  static const commissionNone = 'Rien à reverser pour le moment.';
+  static const paymentsTitle = 'VERSEMENTS REÇUS';
+  static const paymentsNone = 'Aucun versement enregistré.';
+  static String balanceAfter(String amount) => 'Reste à reverser : $amount';
   static const problemNetwork =
       'Impossible de passer en ligne. Vérifiez votre connexion et réessayez.';
 }

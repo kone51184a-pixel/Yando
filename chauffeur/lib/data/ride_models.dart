@@ -110,3 +110,31 @@ class PinException implements Exception {
   const PinException(this.failure);
   final PinFailure failure;
 }
+
+/// Gains du jour (`drivers/{uid}/dailyStats/{AAAA-MM-JJ}`).
+class DayStats {
+  const DayStats({this.rides = 0, this.earnings = 0, this.tips = 0});
+
+  final int rides;
+
+  /// Gains de la journée (FCFA), hors pourboires.
+  final int earnings;
+
+  /// Pourboires, comptés à part.
+  final int tips;
+}
+
+/// Un versement de commission enregistré par l'admin (`commissionPayments`).
+class CommissionPayment {
+  const CommissionPayment({
+    required this.amount,
+    required this.createdAt,
+    this.balanceAfter,
+  });
+
+  final int amount;
+  final DateTime createdAt;
+
+  /// Ce qu'il restait à reverser après ce versement.
+  final int? balanceAfter;
+}

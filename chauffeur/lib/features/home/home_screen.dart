@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../core/map/map_pins.dart';
 import '../../core/map/map_provider.dart';
+import '../../core/router.dart';
 import '../../core/strings.dart';
 import '../../core/theme/theme.dart';
 import '../../core/widgets/buttons.dart';
@@ -47,10 +50,10 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () => ref.read(authRepositoryProvider).signOut(),
+                  onPressed: () => context.push(Routes.earnings),
                   child: Text(
-                    S.logout,
-                    style: AppText.label.copyWith(color: AppColors.navy),
+                    S.myEarnings,
+                    style: AppText.label.copyWith(color: AppColors.orange),
                   ),
                 ),
               ],
@@ -63,6 +66,7 @@ class HomeScreen extends ConsumerWidget {
             _StatusCard(
               online: online,
               vehicleClass: account?.vehicleClass,
+              onLogout: () => ref.read(authRepositoryProvider).signOut(),
               onToggle: () {
                 final c = account?.vehicleClass;
                 if (c == null) return;
@@ -125,10 +129,12 @@ class _StatusCard extends StatelessWidget {
     required this.online,
     required this.vehicleClass,
     required this.onToggle,
+    required this.onLogout,
   });
   final OnlineState online;
   final VehicleClass? vehicleClass;
   final VoidCallback onToggle;
+  final VoidCallback onLogout;
 
   String? get _problem => switch (online.problem) {
     OnlineProblem.permissionDenied => S.problemPermission,
@@ -208,6 +214,15 @@ class _StatusCard extends StatelessWidget {
                   loading: online.busy,
                   onPressed: onToggle,
                 ),
+          Center(
+            child: TextButton(
+              onPressed: online.busy ? null : onLogout,
+              child: Text(
+                S.logout,
+                style: AppText.label.copyWith(color: AppColors.navy),
+              ),
+            ),
+          ),
         ],
       ),
     );

@@ -5,7 +5,9 @@ import 'driver_repository.dart';
 import 'fake_auth_repository.dart';
 import 'fake_driver_repository.dart';
 import 'firebase/firebase_auth_repository.dart';
+import 'earnings_repository.dart';
 import 'firebase/firebase_driver_repository.dart';
+import 'firebase/firebase_earnings_repository.dart';
 import 'firebase/firebase_presence_repository.dart';
 import 'firebase/firebase_ride_repository.dart';
 import 'location_service.dart';
@@ -59,3 +61,16 @@ final driverRideProvider = StreamProvider.autoDispose
     .family<DriverRide?, String>(
       (ref, id) => ref.watch(rideRepositoryProvider).watchRide(id),
     );
+
+final earningsRepositoryProvider = Provider<EarningsRepository>(
+  (ref) =>
+      useFakeData ? FakeEarningsRepository() : FirebaseEarningsRepository(),
+);
+
+final todayStatsProvider = StreamProvider.autoDispose<DayStats>(
+  (ref) => ref.watch(earningsRepositoryProvider).watchToday(),
+);
+
+final paymentsProvider = StreamProvider.autoDispose<List<CommissionPayment>>(
+  (ref) => ref.watch(earningsRepositoryProvider).watchPayments(),
+);
