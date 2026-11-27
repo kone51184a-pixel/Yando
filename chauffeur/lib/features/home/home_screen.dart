@@ -8,6 +8,7 @@ import '../../core/theme/theme.dart';
 import '../../core/widgets/buttons.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import 'offer_card.dart';
 import 'online_controller.dart';
 
 /// Accueil du chauffeur validé : carte, statut en ligne / hors ligne.
@@ -18,6 +19,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(driverAccountProvider).value;
     final online = ref.watch(onlineProvider);
+    final offer = ref.watch(offerProvider).value;
     final firstName = (account?.name ?? '').trim().split(' ').first;
     return SafeArea(
       bottom: false,
@@ -55,16 +57,19 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           const Expanded(child: _DriverMap()),
-          _StatusCard(
-            online: online,
-            vehicleClass: account?.vehicleClass,
-            onToggle: () {
-              final c = account?.vehicleClass;
-              if (c == null) return;
-              final ctrl = ref.read(onlineProvider.notifier);
-              online.online ? ctrl.goOffline() : ctrl.goOnline(c);
-            },
-          ),
+          if (offer != null)
+            OfferCard(key: ValueKey(offer.rideId), offer: offer)
+          else
+            _StatusCard(
+              online: online,
+              vehicleClass: account?.vehicleClass,
+              onToggle: () {
+                final c = account?.vehicleClass;
+                if (c == null) return;
+                final ctrl = ref.read(onlineProvider.notifier);
+                online.online ? ctrl.goOffline() : ctrl.goOnline(c);
+              },
+            ),
         ],
       ),
     );

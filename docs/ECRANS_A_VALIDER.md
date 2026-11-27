@@ -15,11 +15,10 @@ Version 1 : Android seulement, espèces seulement. Pas de chat, de partage, de r
 | A3 | Passager | Chauffeur en route / arrivé / course en cours : carte en direct, fiche chauffeur (nom, note, véhicule, plaque), code PIN, prix, annulation avec avertissement sur les frais (feuille de confirmation) | créé, à valider | [en route + PIN](captures/a3-chauffeur-en-route.png), [en cours](captures/a3-course-en-cours.png) |
 | A4 | Passager | Fin de course : montant à payer en espèces, note de 1 à 5 étoiles (« Envoyer ma note » / « Passer »). Pas de pourboire, pas de reçu | créé, à valider | [capture](captures/a4-fin-de-course.png) |
 | A5 | Passager | « Votre nom » : demandé après la première connexion (nom obligatoire, 80 caractères max), sans bouton retour | créé, à valider | [capture](captures/a5-votre-nom.png) |
-
 | B1 | Chauffeur | Connexion par téléphone (mêmes écrans que le passager, titre « Connexion chauffeur », code à 6 chiffres) | créé, à valider | à ajouter |
 | B2 | Chauffeur | Inscription : nom, véhicule (modèle, couleur, plaque), gamme, 3 documents obligatoires + photo de profil facultative ; « Dossier en cours de vérification » ; « Dossier refusé » / « Compte suspendu » avec motif | créé, à valider | à ajouter |
-
 | B3 | Chauffeur | Accueil : carte, « Vous êtes hors ligne / en ligne », bouton « Passer en ligne / hors ligne », messages si localisation refusée ou GPS éteint | créé, à valider | à ajouter |
+| B4 | Chauffeur | Offre de course : trajet, distance, prix, compte à rebours de 15 s, « Accepter » / « Refuser », message si le délai est dépassé | créé, à valider | à ajouter |
 
 *(Captures prises sur l'émulateur Android Pixel_5, app branchée sur les émulateurs Firebase, dans `docs/captures/`. Restent à capturer : « Sécurité et confidentialité », « Modifier mon nom », feuille d'annulation.)*
 

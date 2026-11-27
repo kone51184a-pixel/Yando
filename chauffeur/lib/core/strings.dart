@@ -86,6 +86,18 @@ abstract final class S {
       'Autorisez la localisation de l’appareil pour passer en ligne.';
   static const problemGps =
       'Activez le GPS de votre téléphone pour passer en ligne.';
+  static const newRide = 'NOUVELLE COURSE';
+  static const rideProposed = 'Course proposée';
+  static const accept = 'Accepter';
+  static const decline = 'Refuser';
+  static const secondsLeft = 'Temps pour répondre';
+  static String awayKm(String km) => 'À $km km de vous';
+  static const offerExpired =
+      'Trop tard : cette proposition a expiré ou est partie à un autre chauffeur.';
+  static const offerFailed =
+      'Impossible de répondre. Vérifiez votre connexion et réessayez.';
+  static const pickupLabel = 'Départ';
+  static const dropoffLabel = 'Arrivée';
   static const problemNetwork =
       'Impossible de passer en ligne. Vérifiez votre connexion et réessayez.';
 }

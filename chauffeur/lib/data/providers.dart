@@ -7,10 +7,13 @@ import 'fake_driver_repository.dart';
 import 'firebase/firebase_auth_repository.dart';
 import 'firebase/firebase_driver_repository.dart';
 import 'firebase/firebase_presence_repository.dart';
+import 'firebase/firebase_ride_repository.dart';
 import 'location_service.dart';
 import 'presence_repository.dart';
 import 'models.dart';
 import 'repositories.dart';
+import 'ride_models.dart';
+import 'ride_repository.dart';
 
 // Fausses données ou Firebase : voir data_mode.dart (--dart-define=USE_FAKE_DATA).
 final authRepositoryProvider = Provider<AuthRepository>(
@@ -40,4 +43,13 @@ final locationServiceProvider = Provider<LocationService>(
 final presenceRepositoryProvider = Provider<PresenceRepository>(
   (ref) =>
       useFakeData ? FakePresenceRepository() : FirebasePresenceRepository(),
+);
+
+final rideRepositoryProvider = Provider<RideRepository>(
+  (ref) => useFakeData ? FakeRideRepository() : FirebaseRideRepository(),
+);
+
+/// La proposition de course en cours pour ce chauffeur.
+final offerProvider = StreamProvider.autoDispose<RideOffer?>(
+  (ref) => ref.watch(rideRepositoryProvider).watchOffer(),
 );
