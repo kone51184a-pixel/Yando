@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../log.dart';
 import '../strings.dart';
 import '../theme/theme.dart';
 
@@ -39,27 +40,30 @@ class AsyncView<T> extends StatelessWidget {
           ),
         ),
       ),
-      error: (_, _) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              S.errorNetwork,
-              textAlign: TextAlign.center,
-              style: AppText.body,
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: onRetry,
-              child: Text(
-                S.retry,
-                style: AppText.label.copyWith(color: AppColors.orange),
+      error: (e, st) {
+        logError('AsyncView', e, st);
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                S.errorNetwork,
+                textAlign: TextAlign.center,
+                style: AppText.body,
               ),
-            ),
-          ],
-        ),
-      ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(
+                  S.retry,
+                  style: AppText.label.copyWith(color: AppColors.orange),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -10,13 +10,13 @@ Version 1 : Android seulement, espèces seulement. Pas de chat, de partage, de r
 |---|---|---|---|---|
 | — | Passager | « Sécurité et confidentialité » + suppression du compte | créé, à valider | à ajouter |
 | — | Passager | Feuille « Modifier mon nom » (profil) | créé, à valider | à ajouter |
-| A1 | Passager | Commande : recherche de lieu et repères, choix de la gamme avec prix (`estimatePrice`), paiement espèces, frais d'annulation en attente. Depuis l'accueil, toucher une destination populaire ou le champ « Destination » ouvre cet écran | créé, à valider | à ajouter |
-| A2 | Passager | Recherche du chauffeur (compte à rebours, résumé, annulation) ; « Aucun chauffeur disponible » avec « Recommander » ; « Course annulée » | créé, à valider | à ajouter |
-| A3 | Passager | Chauffeur en route / arrivé / course en cours : carte en direct, fiche chauffeur (nom, note, véhicule, plaque), code PIN, prix, annulation avec avertissement sur les frais (feuille de confirmation) | créé, à valider | à ajouter |
-| A4 | Passager | Fin de course : montant à payer en espèces, note de 1 à 5 étoiles (« Envoyer ma note » / « Passer »). Pas de pourboire, pas de reçu | créé, à valider | à ajouter |
-| A5 | Passager | « Votre nom » : demandé après la première connexion (nom obligatoire, 80 caractères max), sans bouton retour | créé, à valider | à ajouter |
+| A1 | Passager | Commande : recherche de lieu et repères, choix de la gamme avec prix (`estimatePrice`), paiement espèces, frais d'annulation en attente. Depuis l'accueil, toucher une destination populaire ou le champ « Destination » ouvre cet écran | créé, à valider | [capture](captures/a1-commande.png) |
+| A2 | Passager | Recherche du chauffeur (compte à rebours, résumé, annulation) ; « Aucun chauffeur disponible » avec « Recommander » ; « Course annulée » | créé, à valider | [recherche](captures/a2-recherche-chauffeur.png), [aucun chauffeur](captures/a2-aucun-chauffeur.png) |
+| A3 | Passager | Chauffeur en route / arrivé / course en cours : carte en direct, fiche chauffeur (nom, note, véhicule, plaque), code PIN, prix, annulation avec avertissement sur les frais (feuille de confirmation) | créé, à valider | [en route + PIN](captures/a3-chauffeur-en-route.png), [en cours](captures/a3-course-en-cours.png) |
+| A4 | Passager | Fin de course : montant à payer en espèces, note de 1 à 5 étoiles (« Envoyer ma note » / « Passer »). Pas de pourboire, pas de reçu | créé, à valider | [capture](captures/a4-fin-de-course.png) |
+| A5 | Passager | « Votre nom » : demandé après la première connexion (nom obligatoire, 80 caractères max), sans bouton retour | créé, à valider | [capture](captures/a5-votre-nom.png) |
 
-*(Les écrans de la version 1 sont ajoutés ici au fur et à mesure, avec leur capture dans `docs/captures/`.)*
+*(Captures prises sur l'émulateur Android Pixel_5, app branchée sur les émulateurs Firebase, dans `docs/captures/`. Restent à capturer : « Sécurité et confidentialité », « Modifier mon nom », feuille d'annulation.)*
 
 ## À trancher avec le client
 - Code SMS à **6 chiffres** (la maquette en montrait 4).

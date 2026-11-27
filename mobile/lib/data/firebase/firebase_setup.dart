@@ -12,7 +12,9 @@ Future<void> initFirebase() async {
     // Projet de développement des émulateurs (voir docs/API.md et firebase.json).
     await Firebase.initializeApp(
       options: const FirebaseOptions(
-        apiKey: 'demo-key',
+        // Clé fictive, mais au bon format (AIza + 35 caractères) : le SDK Android la
+        // vérifie avant de parler aux émulateurs.
+        apiKey: 'AIzaSyDemoDemoDemoDemoDemoDemoDemoDemo0',
         appId: '1:000000000000:android:0000000000000000',
         messagingSenderId: '000000000000',
         projectId: 'demo-vtc-bamako',

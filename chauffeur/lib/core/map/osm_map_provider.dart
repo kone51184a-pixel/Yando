@@ -76,7 +76,7 @@ class OsmMapProvider implements MapProvider {
           ],
         ),
         const SimpleAttributionWidget(
-          source: Text('© OpenStreetMap contributors'),
+          source: Text('OpenStreetMap contributors'),
           backgroundColor: AppColors.mapLabelBg,
         ),
       ],
