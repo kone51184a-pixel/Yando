@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../data/providers.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/auth/verify_screen.dart';
-import '../features/home/home_screen.dart';
+import '../features/home/home_gate.dart';
 
 abstract final class Routes {
   static const phone = '/connexion';
@@ -47,7 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.phone, builder: (_, _) => const PhoneScreen()),
       GoRoute(path: Routes.verify, builder: (_, _) => const VerifyScreen()),
-      GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
+      GoRoute(path: Routes.home, builder: (_, _) => const HomeGate()),
     ],
   );
 });

@@ -34,4 +34,43 @@ abstract final class S {
   static const codeResent = 'Code renvoyé par SMS.';
   static const helpSoon = "L'aide arrive bientôt.";
   static const codeWrong = 'Code incorrect. Réessayez.';
+
+  // Inscription
+  static const registerEyebrow = 'INSCRIPTION CHAUFFEUR';
+  static const registerTitle = 'Votre dossier';
+  static const registerSubtitle =
+      'Renseignez votre véhicule et ajoutez vos documents. Nous vérifions votre dossier avant de vous donner accès aux courses.';
+  static const fullName = 'Nom et prénom';
+  static const fullNameHint = 'Moussa Traoré';
+  static const vehicleSection = 'VÉHICULE';
+  static const vehicleModel = 'Modèle';
+  static const vehicleModelHint = 'Jakarta 125';
+  static const vehicleColor = 'Couleur';
+  static const vehicleColorHint = 'Rouge';
+  static const vehiclePlate = "Plaque d'immatriculation";
+  static const vehiclePlateHint = 'AB-1234-MD';
+  static const classSection = 'GAMME';
+  static const documentsSection = 'DOCUMENTS';
+  static const docLicense = 'Permis de conduire';
+  static const docIdCard = "Pièce d'identité";
+  static const docVehicle = 'Papiers du véhicule';
+  static const docPhoto = 'Photo de profil';
+  static const docRequired = 'Obligatoire';
+  static const docOptional = 'Facultative';
+  static const docAdded = 'Ajoutée';
+  static const docTake = 'Prendre une photo';
+  static const sendFile = 'Envoyer mon dossier';
+  static const registerError =
+      "Le dossier n'a pas pu être envoyé. Vérifiez votre connexion et réessayez.";
+  static const nameMaxLength = 80;
+
+  // Attente de validation
+  static const pendingTitle = 'Dossier en cours de vérification';
+  static const pendingHint =
+      'Nous vérifions vos documents. Vous serez prévenu dès que votre compte sera validé.';
+  static const rejectedTitle = 'Dossier refusé';
+  static const rejectedHint = 'Vérifiez vos documents puis contactez-nous.';
+  static const suspendedTitle = 'Compte suspendu';
+  static const suspendedHint = 'Contactez-nous pour réactiver votre compte.';
+  static const reasonLabel = 'Motif';
 }

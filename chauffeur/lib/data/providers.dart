@@ -1,11 +1,31 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data_mode.dart';
+import 'driver_repository.dart';
 import 'fake_auth_repository.dart';
+import 'fake_driver_repository.dart';
 import 'firebase/firebase_auth_repository.dart';
+import 'firebase/firebase_driver_repository.dart';
+import 'models.dart';
 import 'repositories.dart';
 
 // Fausses données ou Firebase : voir data_mode.dart (--dart-define=USE_FAKE_DATA).
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => useFakeData ? FakeAuthRepository() : FirebaseAuthRepository(),
+);
+
+final driverRepositoryProvider = Provider<DriverRepository>(
+  // En démonstration, le dossier est validé tout seul après quelques secondes.
+  (ref) => useFakeData
+      ? FakeDriverRepository(approveAfter: const Duration(seconds: 6))
+      : FirebaseDriverRepository(),
+);
+
+final photoPickerProvider = Provider<PhotoPicker>(
+  (ref) => useFakeData ? FakePhotoPicker() : ImagePickerPhotoPicker(),
+);
+
+/// Le dossier du chauffeur (`drivers/{uid}`), `null` avant l'inscription.
+final driverAccountProvider = StreamProvider.autoDispose<DriverAccount?>(
+  (ref) => ref.watch(driverRepositoryProvider).watchAccount(),
 );
