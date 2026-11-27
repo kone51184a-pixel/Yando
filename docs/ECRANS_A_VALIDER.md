@@ -11,6 +11,7 @@ Version 1 : Android seulement, espèces seulement. Pas de chat, de partage, de r
 | — | Passager | « Sécurité et confidentialité » + suppression du compte | créé, à valider | à ajouter |
 | — | Passager | Feuille « Modifier mon nom » (profil) | créé, à valider | à ajouter |
 | A1 | Passager | Commande : recherche de lieu et repères, choix de la gamme avec prix (`estimatePrice`), paiement espèces, frais d'annulation en attente. Depuis l'accueil, toucher une destination populaire ou le champ « Destination » ouvre cet écran | créé, à valider | à ajouter |
+| A2 | Passager | Recherche du chauffeur (compte à rebours, résumé, annulation) ; « Aucun chauffeur disponible » avec « Recommander » ; « Course annulée » | créé, à valider | à ajouter |
 
 *(Les écrans de la version 1 sont ajoutés ici au fur et à mesure, avec leur capture dans `docs/captures/`.)*
 

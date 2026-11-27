@@ -7,7 +7,7 @@ import 'package:yando_passager/core/widgets/buttons.dart';
 import 'package:yando_passager/data/fake_repositories.dart';
 import 'package:yando_passager/data/models.dart';
 import 'package:yando_passager/data/order_models.dart';
-import 'package:yando_passager/data/order_repository.dart';
+import 'package:yando_passager/data/fake_order_repository.dart';
 import 'package:yando_passager/data/providers.dart';
 
 import 'helpers/pump.dart';
@@ -28,8 +28,8 @@ class _FeesPricing extends FakePricingRepository {
   );
 }
 
-class _FailingOrder implements OrderRepository {
-  _FailingOrder(this.error);
+class _FailingOrder extends FakeOrderRepository {
+  _FailingOrder(this.error) : super(autoAdvance: false);
   final OrderException error;
 
   @override
@@ -40,7 +40,8 @@ class _FailingOrder implements OrderRepository {
   }) async => throw error;
 }
 
-class _RecordingOrder implements OrderRepository {
+class _RecordingOrder extends FakeOrderRepository {
+  _RecordingOrder() : super(autoAdvance: false);
   RideCategory? category;
   Place? dropoff;
 
@@ -49,14 +50,13 @@ class _RecordingOrder implements OrderRepository {
     required Place pickup,
     required Place dropoff,
     required RideCategory category,
-  }) async {
+  }) {
     this.category = category;
     this.dropoff = dropoff;
-    return const CreatedRide(
-      rideId: 'r-42',
-      price: 2975,
-      feesDue: 0,
-      totalToPay: 2975,
+    return super.createRide(
+      pickup: pickup,
+      dropoff: dropoff,
+      category: category,
     );
   }
 }
@@ -111,13 +111,15 @@ void main() {
     await tester.pump();
     await tester.tap(find.text(S.order));
     await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
 
     expect(order.category, RideCategory.comfort);
     expect(order.dropoff?.landmarkId, 'monument-independance');
     // Écran de suivi de la course.
     expect(find.text(S.order), findsNothing);
-    expect(find.text(S.loading), findsOneWidget);
+    expect(find.text(S.searchingTitle), findsOneWidget);
   });
 
   testWidgets('Commande : point hors de Bamako -> message clair', (
@@ -152,7 +154,7 @@ void main() {
     await tester.tap(find.text(S.order));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text(S.loading), findsOneWidget);
+    expect(find.text(S.rideNotFound), findsOneWidget);
   });
 
   testWidgets('Commande : recherche de lieu sans accents ni majuscules', (

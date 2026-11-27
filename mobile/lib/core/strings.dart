@@ -125,4 +125,25 @@ abstract final class S {
       'Trop de commandes en peu de temps. Réessayez dans quelques minutes.';
   static const orderActiveRide = 'Vous avez déjà une course en cours.';
   static String distanceDuration(String km, int min) => '$km km • $min min';
+
+  // Suivi de la course (écrans sans maquette)
+  static const searchingTitle = "Recherche d'un chauffeur…";
+  static const searchingHint =
+      'Nous contactons les chauffeurs proches de vous.';
+  static const timeLeft = 'Temps restant';
+  static const searchExtended = 'Encore quelques instants…';
+  static const cancelRide = 'Annuler la course';
+  static const rideNotFound = 'Course introuvable.';
+  static const backHome = "Retour à l'accueil";
+  static const noDriverTitle = 'Aucun chauffeur disponible';
+  static const noDriverHint =
+      "Aucun chauffeur n'a accepté votre course. Réessayez dans un instant.";
+  static const reorder = 'Recommander';
+  static const cancelledTitle = 'Course annulée';
+  static const cancelledHint = "Votre course a été annulée.";
+  static const cancellationFeeLabel = "Frais d'annulation";
+  static const ride = 'COURSE';
+  static const price = 'Prix';
+  static const pendingFeesShort = "Frais d'annulation en attente";
+  static const rideInProgressSoon = 'Suivi de la course…';
 }

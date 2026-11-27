@@ -9,6 +9,7 @@ import 'firebase/firebase_order_repository.dart';
 import 'models.dart';
 import 'order_repository.dart';
 import 'repositories.dart';
+import 'ride_models.dart';
 
 // Fausses données ou Firebase : voir data_mode.dart (--dart-define=USE_FAKE_DATA).
 final authRepositoryProvider = Provider<AuthRepository>(
@@ -43,6 +44,16 @@ final landmarksProvider = FutureProvider.autoDispose<List<Landmark>>(
 
 final orderRepositoryProvider = Provider<OrderRepository>(
   (ref) => useFakeData ? FakeOrderRepository() : FirebaseOrderRepository(),
+);
+
+/// La course suivie en temps réel (`rides/{id}`).
+final rideProvider = StreamProvider.autoDispose.family<LiveRide?, String>(
+  (ref, id) => ref.watch(orderRepositoryProvider).watchRide(id),
+);
+
+/// Réglages du serveur : durée de recherche, annulation gratuite, frais.
+final orderConfigProvider = FutureProvider<OrderConfig>(
+  (ref) => ref.watch(orderRepositoryProvider).getConfig(),
 );
 
 /// Départ de la course. Pas encore de géolocalisation : centre de Bamako.
