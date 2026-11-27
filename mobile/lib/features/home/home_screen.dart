@@ -18,9 +18,20 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _askedName = false;
+
   @override
   void initState() {
     super.initState();
+    // Première connexion : le nom est encore celui par défaut -> on le demande.
+    ref.listenManual(profileProvider, fireImmediately: true, (_, next) {
+      if (_askedName || next.isLoading || !next.hasValue) return;
+      if (next.requireValue.name != defaultPassengerName) return;
+      _askedName = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.push(Routes.name);
+      });
+    });
     // À l'ouverture : si une course est en cours, on la reprend (une seule fois).
     ref.listenManual(activeRideProvider, fireImmediately: true, (_, next) {
       if (ref.read(rideResumeDoneProvider) || !next.hasValue) return;

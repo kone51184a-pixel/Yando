@@ -5,6 +5,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+import '../models.dart' show defaultPassengerName;
 import '../repositories.dart';
 import 'firebase_instances.dart';
 
@@ -92,8 +93,8 @@ class FirebaseAuthRepository implements AuthRepository {
     final snap = await ref.get();
     if (!snap.exists) {
       await ref.set({
-        // Pas encore d'écran pour saisir le nom (pas de maquette).
-        'name': 'Passager',
+        // Le nom est demandé juste après (écran « Votre nom »).
+        'name': defaultPassengerName,
         'phone': user.phoneNumber,
         'fcmToken': token,
         'language': 'fr',

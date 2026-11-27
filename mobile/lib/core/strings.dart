@@ -146,6 +146,10 @@ abstract final class S {
   static const price = 'Prix';
   static const pendingFeesShort = "Frais d'annulation en attente";
   static const rideInProgressSoon = 'Suivi de la course…';
+  static const yourName = 'Votre nom';
+  static const yourNameSubtitle =
+      'Il sera affiché à votre chauffeur pour qu’il vous reconnaisse.';
+  static const continueLabel = 'Continuer';
   static const completedTitle = 'Course terminée';
   static const payDriver = 'À payer au chauffeur, en espèces';
   static const rateTitle = 'Notez votre chauffeur';

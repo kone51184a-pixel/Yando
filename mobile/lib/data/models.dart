@@ -99,3 +99,7 @@ class PriceEstimate {
   /// Tant que c'est `false`, Orange/Moov Money restent masqués.
   final bool mobileMoneyEnabled;
 }
+
+/// Nom provisoire donné à la création du profil, avant que le passager
+/// ne saisisse le sien (écran « Votre nom »).
+const defaultPassengerName = 'Passager';

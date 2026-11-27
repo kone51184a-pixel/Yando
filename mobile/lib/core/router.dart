@@ -12,6 +12,7 @@ import '../features/ride/ride_screen.dart';
 import '../features/auth/verify_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/intro/intro_screen.dart';
+import '../features/profile/name_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/security_screen.dart';
 import '../features/rides/rides_screen.dart';
@@ -25,6 +26,7 @@ abstract final class Routes {
   static const rides = '/courses';
   static const profile = '/profil';
   static const security = '/securite';
+  static const name = '/nom';
   static const order = '/commande';
   static const ride = '/course/:id';
   static String rideOf(String id) => '/course/$id';
@@ -64,6 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.phone, builder: (_, _) => const PhoneScreen()),
       GoRoute(path: Routes.verify, builder: (_, _) => const VerifyScreen()),
       GoRoute(path: Routes.security, builder: (_, _) => const SecurityScreen()),
+      GoRoute(path: Routes.name, builder: (_, _) => const NameScreen()),
       GoRoute(
         path: Routes.order,
         builder: (_, state) => OrderScreen(initial: state.extra as Landmark?),
