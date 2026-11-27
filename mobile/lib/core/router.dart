@@ -4,8 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/models.dart';
 import '../data/providers.dart';
 import '../features/auth/phone_screen.dart';
+import '../features/order/order_screen.dart';
+import '../features/ride/ride_screen.dart';
 import '../features/auth/verify_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/intro/intro_screen.dart';
@@ -22,6 +25,9 @@ abstract final class Routes {
   static const rides = '/courses';
   static const profile = '/profil';
   static const security = '/securite';
+  static const order = '/commande';
+  static const ride = '/course/:id';
+  static String rideOf(String id) => '/course/$id';
 }
 
 class _AuthRefresh extends ChangeNotifier {
@@ -58,6 +64,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.phone, builder: (_, _) => const PhoneScreen()),
       GoRoute(path: Routes.verify, builder: (_, _) => const VerifyScreen()),
       GoRoute(path: Routes.security, builder: (_, _) => const SecurityScreen()),
+      GoRoute(
+        path: Routes.order,
+        builder: (_, state) => OrderScreen(initial: state.extra as Landmark?),
+      ),
+      GoRoute(
+        path: Routes.ride,
+        builder: (_, state) => RideScreen(rideId: state.pathParameters['id']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

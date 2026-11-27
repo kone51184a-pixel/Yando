@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data_mode.dart';
+import 'fake_order_repository.dart';
 import 'fake_repositories.dart';
 import 'firebase/firebase_auth_repository.dart';
 import 'firebase/firebase_data_repositories.dart';
+import 'firebase/firebase_order_repository.dart';
 import 'models.dart';
+import 'order_repository.dart';
 import 'repositories.dart';
 
 // Fausses données ou Firebase : voir data_mode.dart (--dart-define=USE_FAKE_DATA).
@@ -37,3 +40,26 @@ final monthSummaryProvider = FutureProvider.autoDispose<MonthSummary>(
 final landmarksProvider = FutureProvider.autoDispose<List<Landmark>>(
   (ref) => ref.watch(landmarksRepositoryProvider).listLandmarks(),
 );
+
+final orderRepositoryProvider = Provider<OrderRepository>(
+  (ref) => useFakeData ? FakeOrderRepository() : FirebaseOrderRepository(),
+);
+
+/// Départ de la course. Pas encore de géolocalisation : centre de Bamako.
+final pickupPointProvider = Provider<({double lat, double lng})>(
+  (ref) => (lat: 12.6392, lng: -8.0029),
+);
+
+/// Estimation de prix (fonction serveur `estimatePrice`) pour une destination.
+final estimateProvider = FutureProvider.autoDispose
+    .family<PriceEstimate, ({double lat, double lng})>((ref, dropoff) {
+      final pickup = ref.watch(pickupPointProvider);
+      return ref
+          .watch(pricingRepositoryProvider)
+          .estimatePrice(
+            pickupLat: pickup.lat,
+            pickupLng: pickup.lng,
+            dropoffLat: dropoff.lat,
+            dropoffLng: dropoff.lng,
+          );
+    });

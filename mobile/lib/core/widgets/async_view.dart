@@ -11,19 +11,32 @@ class AsyncView<T> extends StatelessWidget {
     required this.value,
     required this.onRetry,
     required this.builder,
+    this.loadingLabel,
   });
   final AsyncValue<T> value;
   final VoidCallback onRetry;
   final Widget Function(T data) builder;
 
+  /// Texte sous la roue de chargement (facultatif).
+  final String? loadingLabel;
+
   @override
   Widget build(BuildContext context) {
     return value.when(
       data: builder,
-      loading: () => const Padding(
-        padding: EdgeInsets.all(32),
+      loading: () => Padding(
+        padding: const EdgeInsets.all(32),
         child: Center(
-          child: CircularProgressIndicator(color: AppColors.orange),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(color: AppColors.orange),
+              if (loadingLabel != null) ...[
+                const SizedBox(height: 14),
+                Text(loadingLabel!, style: AppText.labelMuted),
+              ],
+            ],
+          ),
         ),
       ),
       error: (_, _) => Padding(

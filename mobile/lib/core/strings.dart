@@ -104,4 +104,25 @@ abstract final class S {
   static const cancel = 'Annuler';
   static const deleteBlockedActiveRide =
       'Vous avez une course en cours. Terminez-la ou annulez-la avant de supprimer votre compte.';
+
+  // Commande (écran sans maquette : voir docs/ECRANS_A_VALIDER.md)
+  static const searchPlace = 'Rechercher un lieu';
+  static const noPlaceFound = 'Aucun lieu trouvé.';
+  static const placesTitle = 'LIEUX À BAMAKO';
+  static const changeDestination = 'Changer';
+  static const estimating = 'Calcul du prix…';
+  static const chooseRide = 'CHOISIR UNE GAMME';
+  static const payment = 'PAIEMENT';
+  static const cash = 'Espèces';
+  static const cashHint = 'À payer au chauffeur à la fin de la course';
+  static const order = 'Commander';
+  static const pendingFeesTitle = "Frais d'annulation en attente";
+  static const pendingFeesHint =
+      'Ils seront ajoutés à cette course (course précédente annulée).';
+  static const orderOutOfRange =
+      'Ce lieu est en dehors de la zone de Bamako desservie.';
+  static const orderTooMany =
+      'Trop de commandes en peu de temps. Réessayez dans quelques minutes.';
+  static const orderActiveRide = 'Vous avez déjà une course en cours.';
+  static String distanceDuration(String km, int min) => '$km km • $min min';
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/router.dart';
 import '../../core/strings.dart';
 import '../../core/theme/theme.dart';
 import '../../core/widgets/async_view.dart';
@@ -16,8 +18,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  Landmark? _destination;
-
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider);
@@ -35,15 +35,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     left: 0,
                     right: 0,
                     top: 0,
-                    child: MapPreview(destination: _destination),
+                    child: const MapPreview(),
                   ),
                   // La carte reste fixe ; seule la carte du trajet défile.
                   Positioned.fill(
                     top: 191,
                     child: SingleChildScrollView(
                       child: _TripCard(
-                        destination: _destination?.name,
-                        onPick: (l) => setState(() => _destination = l),
+                        // Choisir une destination ouvre l'écran de commande.
+                        onPick: (l) => context.push(Routes.order, extra: l),
+                        onOpenOrder: () => context.push(Routes.order),
                       ),
                     ),
                   ),
@@ -101,9 +102,9 @@ class _Header extends StatelessWidget {
 }
 
 class _TripCard extends ConsumerWidget {
-  const _TripCard({required this.destination, required this.onPick});
-  final String? destination;
+  const _TripCard({required this.onPick, required this.onOpenOrder});
   final ValueChanged<Landmark> onPick;
+  final VoidCallback onOpenOrder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -119,7 +120,7 @@ class _TripCard extends ConsumerWidget {
       decoration: const BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [BoxShadow(color: Color(0x14003366), blurRadius: 14)],
+        boxShadow: [BoxShadow(color: AppColors.shadowSoft, blurRadius: 14)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +129,7 @@ class _TripCard extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(S.whereTo, style: AppText.titleMedium),
           const SizedBox(height: 16),
-          _RouteBox(destination: destination),
+          _RouteBox(onTap: onOpenOrder),
           const SizedBox(height: 18),
           Text(S.popularDestinations, style: AppText.eyebrowMuted),
           const SizedBox(height: 10),
@@ -177,87 +178,93 @@ class _TripCard extends ConsumerWidget {
 }
 
 class _RouteBox extends StatelessWidget {
-  const _RouteBox({required this.destination});
-  final String? destination;
+  const _RouteBox({required this.onTap});
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.navy, width: 2.5),
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppDimens.radiusField),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.navy, width: 2.5),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(S.departure, style: AppText.small),
-                    const SizedBox(height: 2),
-                    Text(
-                      S.myPosition,
-                      style: AppText.heading.copyWith(fontSize: 15),
-                    ),
-                  ],
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(S.departure, style: AppText.small),
+                      const SizedBox(height: 2),
+                      Text(
+                        S.myPosition,
+                        style: AppText.heading.copyWith(fontSize: 15),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 5, top: 4, bottom: 4),
-              child: Container(width: 1.5, height: 14, color: AppColors.border),
+              ],
             ),
-          ),
-          Row(
-            children: [
-              const Icon(
-                Icons.place_outlined,
-                size: 16,
-                color: AppColors.orange,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(S.destination, style: AppText.small),
-                    const SizedBox(height: 2),
-                    Text(
-                      destination ?? S.chooseDestination,
-                      style: destination == null
-                          ? AppText.body.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
-                            )
-                          : AppText.heading.copyWith(fontSize: 15),
-                    ),
-                  ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 5, top: 4, bottom: 4),
+                child: Container(
+                  width: 1.5,
+                  height: 14,
+                  color: AppColors.border,
                 ),
               ),
-              const Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: AppColors.textMuted,
-              ),
-            ],
-          ),
-        ],
+            ),
+            Row(
+              children: [
+                const Icon(
+                  Icons.place_outlined,
+                  size: 16,
+                  color: AppColors.orange,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(S.destination, style: AppText.small),
+                      const SizedBox(height: 2),
+                      Text(
+                        S.chooseDestination,
+                        style: AppText.body.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: AppColors.textMuted,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
