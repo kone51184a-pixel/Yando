@@ -20,7 +20,8 @@ Les commandes se tapent dans un terminal (PowerShell ou Git Bash) ; les `<mots e
 | `backend/functions/.env` | **absent (normal)** | À créer à partir de `.env.example` (étape 5). Jamais commité. |
 | `mobile/android/app/google-services.json` | **absent (normal)** | Téléchargé depuis Firebase (étape 9). Jamais commité. |
 | `chauffeur/android/app/google-services.json` | **absent (normal)** | Idem. |
-| Section `hosting` dans `firebase.json` | **absente** | Le tableau de bord admin (`admin-dashboard/`) **ne peut pas encore être mis en ligne** par `firebase deploy` : il faudra ajouter une section `hosting` (dossier `admin-dashboard/dist`). Voir l'étape 10. |
+| Section `hosting` dans `firebase.json` | **présente** | Publie le tableau de bord admin (`admin-dashboard/dist`) avec redirection vers `index.html` et quelques en-têtes de sécurité. Il faut d'abord **construire** le tableau de bord (étape 10). |
+| `admin-dashboard/.env` | **absent (normal)** | À créer à partir de `.env.example` avec les valeurs de l'application **Web** Firebase (étape 10). Jamais commité. |
 
 ---
 
@@ -43,7 +44,8 @@ Les commandes se tapent dans un terminal (PowerShell ou Git Bash) ; les `<mots e
    C'est **obligatoire** pour déployer les Cloud Functions. L'usage d'un petit projet reste généralement dans le palier gratuit,
    mais une carte bancaire est demandée. Mettez une **alerte de budget** (ex. 10 $).
 3. Activez chaque service dans le menu de gauche :
-   - **Authentication → Méthode de connexion → Téléphone** : *activer*.
+   - **Authentication → Méthode de connexion → Téléphone** : *activer* (connexion des passagers et des chauffeurs).
+   - **Authentication → Méthode de connexion → E-mail/Mot de passe** : *activer* (connexion de l'administrateur au tableau de bord).
    - **Firestore Database → Créer une base de données** : mode *production*, région **`eur3` (Europe)** ou `europe-west1`.
    - **Realtime Database → Créer une base de données** : mode *verrouillé* (nos règles la protègent), région la plus proche (`europe-west1`).
    - **Storage → Commencer** : mode *production*, même région.
@@ -143,8 +145,9 @@ Résultat attendu : `OK : 3 tarifs, config, 7 repères.`
 
 ## 8. Créer l'administrateur du tableau de bord
 
-1. Connectez-vous une première fois avec le compte qui sera administrateur (par exemple depuis l'app passager avec son numéro de téléphone).
-2. Dans la console : *Authentication → Utilisateurs* : copiez son **UID**.
+1. Créez le compte de l'administrateur : console → *Authentication → Utilisateurs → Ajouter un utilisateur* (**e-mail + mot de passe** ;
+   c'est avec cela qu'on se connectera au tableau de bord).
+2. Dans la même liste : copiez son **UID**.
 3. Donnez-lui le rôle admin (même identifiant de projet qu'à l'étape 7, même identification Google) :
    ```
    cd backend/functions
@@ -195,14 +198,39 @@ Il y a deux apps à enregistrer dans le même projet Firebase : **passager** et 
 6. Pour que ce soit le comportement par défaut, changez la valeur par défaut de `USE_FAKE_DATA` à `false` dans
    `lib/data/data_mode.dart` de chaque app.
 
-## 10. Le tableau de bord admin (plus tard)
+## 10. Mettre en ligne le tableau de bord admin
 
-`admin-dashboard/` est une application web (Vite). Elle n'est **pas** encore déclarée dans `firebase.json`.
-Pour l'héberger sur Firebase :
-1. `cd admin-dashboard`, `npm install`, `npm run build` (crée `dist/`).
-2. Ajoutez à `firebase.json` : `"hosting": { "public": "admin-dashboard/dist" }`.
-3. `firebase deploy --only hosting`.
-Vérifiez avant que l'accès admin est bien protégé (rôle `admin` de l'étape 8).
+`firebase.json` contient une section `hosting` qui publie le dossier `admin-dashboard/dist`.
+Le tableau de bord doit donc être **construit avant** le déploiement.
+
+1. Enregistrez une application **Web** : console → *Paramètres du projet ⚙ → Général → Vos applications → Ajouter une application → Web* (`</>`).
+   Notez les valeurs affichées (`apiKey`, `authDomain`, `projectId`, `appId`, `storageBucket`).
+2. Dans `admin-dashboard/`, copiez `.env.example` en `.env` et remplissez-le (**jamais commité**) :
+   ```
+   VITE_FIREBASE_API_KEY=...
+   VITE_FIREBASE_AUTH_DOMAIN=...
+   VITE_FIREBASE_PROJECT_ID=...
+   VITE_FIREBASE_APP_ID=...
+   VITE_FIREBASE_STORAGE_BUCKET=...
+   VITE_USE_EMULATOR=false
+   ```
+   `VITE_USE_EMULATOR` doit être **`false`** pour la mise en ligne.
+3. Construisez le site :
+   ```
+   cd admin-dashboard
+   npm install
+   npm run build
+   cd ..
+   ```
+   (le dossier `admin-dashboard/dist` est créé).
+4. Publiez :
+   ```
+   firebase deploy --only hosting
+   ```
+   Firebase affiche l'adresse du site (`https://<votre-project-id>.web.app`).
+5. Connectez-vous avec l'e-mail et le mot de passe de l'administrateur (étape 8). Les comptes sans le rôle `admin` sont refusés par les règles de sécurité.
+
+Rappel : si vous modifiez le tableau de bord, refaites `npm run build` **puis** `firebase deploy --only hosting`.
 
 ## 11. Vérifier que tout marche
 
