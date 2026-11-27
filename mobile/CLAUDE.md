@@ -53,3 +53,5 @@ Les écrans de commande (choix de gamme, recherche de chauffeur, course en cours
 - Avant de dire « terminé » : `flutter analyze` sans erreur, `flutter test`, et comparer chaque écran avec sa maquette.
 - Ne pas committer : `google-services.json`, clés, `.env`.
 - Commits petits, un par écran.
+- **Après chaque commit : `git push origin mobile-passager`.** Aucun travail ne doit exister seulement sur le disque F:.
+  Si le push échoue, le dire tout de suite à Ali. Jamais de push sur `main` sans lui en parler.
