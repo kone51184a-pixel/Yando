@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../data/providers.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/auth/verify_screen.dart';
+import '../features/account/account_screen.dart';
 import '../features/earnings/earnings_screen.dart';
 import '../features/home/home_gate.dart';
 
@@ -15,6 +16,7 @@ abstract final class Routes {
   static const verify = '/verification';
   static const home = '/';
   static const earnings = '/gains';
+  static const account = '/compte';
 }
 
 class _AuthRefresh extends ChangeNotifier {
@@ -51,6 +53,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.verify, builder: (_, _) => const VerifyScreen()),
       GoRoute(path: Routes.home, builder: (_, _) => const HomeGate()),
       GoRoute(path: Routes.earnings, builder: (_, _) => const EarningsScreen()),
+      GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
     ],
   );
 });

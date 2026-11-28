@@ -13,9 +13,20 @@ abstract interface class AuthRepository {
   Future<void> sendCode(String phone);
   Future<void> verifyCode(String code);
   Future<void> signOut();
+
+  /// Appelle la fonction serveur `deleteAccount` ({ confirm: true }).
+  /// Lève [AccountDeletionBlocked] (course en cours, commission à régler).
+  Future<void> deleteAccount();
 }
 
 /// Code SMS refusé par Firebase (code faux ou expiré).
 class InvalidCodeException implements Exception {
   const InvalidCodeException();
+}
+
+/// Suppression impossible pour l'instant (`failed-precondition` : course en
+/// cours ou commission à régler). [message] vient du serveur, en français.
+class AccountDeletionBlocked implements Exception {
+  const AccountDeletionBlocked([this.message]);
+  final String? message;
 }

@@ -29,6 +29,16 @@ class FakeAuthRepository implements AuthRepository {
     _controller.add(true);
   }
 
+  bool blockDeletion = false;
+  bool failDeletion = false;
+
+  @override
+  Future<void> deleteAccount() async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (blockDeletion) throw const AccountDeletionBlocked();
+    if (failDeletion) throw Exception('réseau');
+  }
+
   @override
   Future<void> signOut() async {
     _signedIn = false;

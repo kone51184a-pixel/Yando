@@ -138,6 +138,15 @@ abstract final class S {
   static const paymentsTitle = 'VERSEMENTS REÇUS';
   static const paymentsNone = 'Aucun versement enregistré.';
   static String balanceAfter(String amount) => 'Reste à reverser : $amount';
+  // Sécurité et confidentialité / suppression du compte
+  static const security = 'Sécurité et confidentialité';
+  static const deleteAccount = 'Supprimer mon compte';
+  static const deleteAccountIntro =
+      'Votre compte et vos données personnelles seront supprimés définitivement. Cette action est irréversible.';
+  static const deleteAccountConfirmTitle = 'Supprimer votre compte ?';
+  static const deleteAccountConfirm = 'Supprimer définitivement';
+  static const deleteBlocked =
+      'Suppression impossible pour le moment : une course est en cours ou une commission reste à régler (voir Mes gains).';
   static const problemNetwork =
       'Impossible de passer en ligne. Vérifiez votre connexion et réessayez.';
 }

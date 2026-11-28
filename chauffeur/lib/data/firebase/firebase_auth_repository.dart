@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../repositories.dart';
+import 'firebase_instances.dart';
 
 /// Connexion par numéro de téléphone (SMS réel).
 class FirebaseAuthRepository implements AuthRepository {
@@ -73,6 +75,19 @@ class FirebaseAuthRepository implements AuthRepository {
       if (e.code == 'invalid-verification-code' ||
           e.code == 'session-expired') {
         throw const InvalidCodeException();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await functions.httpsCallable('deleteAccount').call({'confirm': true});
+    } on FirebaseFunctionsException catch (e) {
+      // Course en cours, ou commission à régler : message du serveur en français.
+      if (e.code == 'failed-precondition') {
+        throw AccountDeletionBlocked(e.message);
       }
       rethrow;
     }

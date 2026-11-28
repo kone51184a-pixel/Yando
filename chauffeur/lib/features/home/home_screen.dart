@@ -214,14 +214,26 @@ class _StatusCard extends StatelessWidget {
                   loading: online.busy,
                   onPressed: onToggle,
                 ),
-          Center(
-            child: TextButton(
-              onPressed: online.busy ? null : onLogout,
-              child: Text(
-                S.logout,
-                style: AppText.label.copyWith(color: AppColors.navy),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: online.busy ? null : onLogout,
+                child: Text(
+                  S.logout,
+                  style: AppText.label.copyWith(color: AppColors.navy),
+                ),
               ),
-            ),
+              TextButton(
+                onPressed: online.busy
+                    ? null
+                    : () => context.push(Routes.account),
+                child: Text(
+                  S.security,
+                  style: AppText.label.copyWith(color: AppColors.navy),
+                ),
+              ),
+            ],
           ),
         ],
       ),
