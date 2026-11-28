@@ -8,3 +8,11 @@
 /// Défaut = fictif tant que le projet Firebase n'est pas configuré.
 const useFakeData = bool.fromEnvironment('USE_FAKE_DATA', defaultValue: true);
 const useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
+
+/// Adresse du PC qui fait tourner les émulateurs. Par défaut `10.0.2.2` (le PC vu
+/// depuis l'émulateur Android). Pour un vrai téléphone sur le même Wi-Fi :
+/// --dart-define=EMULATOR_HOST=192.168.1.20  (voir docs/DEMO_LOCALE.md).
+const emulatorHost = String.fromEnvironment(
+  'EMULATOR_HOST',
+  defaultValue: '10.0.2.2',
+);

@@ -20,7 +20,7 @@ Future<void> initFirebase() async {
         databaseURL: 'https://demo-vtc-bamako-default-rtdb.firebaseio.com',
       ),
     );
-    const host = '10.0.2.2'; // le PC vu depuis l'émulateur Android
+    const host = emulatorHost; // 10.0.2.2 par défaut (émulateur Android)
     await FirebaseAuth.instance.useAuthEmulator(host, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(host, 8085);
     realtimeDb.useDatabaseEmulator(host, 9000);

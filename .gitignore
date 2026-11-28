@@ -22,3 +22,6 @@ mobile/**/GoogleService-Info.plist
 .DS_Store
 .idea/
 .vscode/
+
+# Démo locale : données exportées des émulateurs
+demo-locale/data/
