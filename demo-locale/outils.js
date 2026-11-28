@@ -1,6 +1,7 @@
 // Outils de la démo en réseau local (voir docs/DEMO_LOCALE.md).
 // À lancer depuis la racine du dépôt, émulateurs démarrés avec firebase.demo.json :
 //   node demo-locale/outils.js seed        -> tarifs, config et repères
+//   node demo-locale/outils.js chauffe     -> charge toutes les fonctions (évite les échecs au 1er appel)
 //   node demo-locale/outils.js codes       -> codes SMS en attente (connexion par téléphone)
 //   node demo-locale/outils.js validate    -> valide le dernier dossier chauffeur « pending »
 //   node demo-locale/outils.js order       -> un faux passager commande une course
@@ -51,8 +52,23 @@ async function main() {
     await db.doc("users/faux-passager").set({ name: "Awa Diallo", phone: "+22370999999", language: "fr", createdAt: new Date() }, { merge: true });
     const r = await p.call("createRide", { pickup: GRAND_MARCHE, dropoff: ACI, vehicleClass: arg || "standard", paymentMethod: "cash" });
     console.log("Course demandée :", r.rideId, "- prix", r.price, "FCFA");
+  } else if (cmd === "chauffe") {
+    // Les émulateurs chargent chaque fonction à son premier appel (5 à 20 s, parfois en échec
+    // sur un PC chargé). On les appelle une fois à vide : les erreurs « paramètre manquant » sont normales.
+    const c = await signInAs("chauffe-fonctions");
+    const noms = ["estimatePrice", "createRide", "cancelRide", "rateRide", "acceptRide", "declineRide",
+      "driverArrived", "startRide", "completeRide", "deleteAccount"];
+    for (const nom of noms) {
+      const t = Date.now();
+      for (let essai = 1; essai <= 3; essai++) {
+        try { await c.call(nom, {}); } catch (e) { /* attendu */ }
+        if (Date.now() - t < 3000 || essai === 3) break;
+      }
+      console.log(`  ${nom} prête (${Math.round((Date.now() - t) / 1000)} s)`);
+    }
+    console.log("Fonctions chargées : la démo peut commencer.");
   } else {
-    console.log("Commandes : seed | codes | validate | order [moto|standard|confort]");
+    console.log("Commandes : seed | chauffe | codes | validate | order [moto|standard|confort]");
   }
 }
 main().then(() => process.exit(0)).catch((e) => { console.error("Erreur :", e.code || "", e.message); process.exit(1); });

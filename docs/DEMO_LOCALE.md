@@ -7,6 +7,20 @@ Rien n'est envoyé sur Internet (sauf le calcul d'itinéraire OSRM et les tuiles
 > Les données vivent dans la mémoire des émulateurs : **tout est perdu quand on les arrête** (il faut refaire le seed).
 > Les SMS ne sont pas réels : le code à 6 chiffres se lit sur le PC (étape 5).
 
+## En 10 lignes (la démo, de A à Z)
+1. **PC** : `ipconfig` → notez l'IPv4 de la carte **Wi-Fi** (pas VirtualBox/VMware). Ici : `192.168.1.36`.
+2. **Pare-feu** (PowerShell en administrateur) : `New-NetFirewallRule -DisplayName "Yando démo émulateurs" -Direction Inbound -Protocol TCP -LocalPort 9099,5001,8085,9000,9199 -Action Allow -Profile Private`
+3. **Émulateurs** (racine du dépôt) : `firebase emulators:start --config firebase.demo.json --project demo-vtc-bamako --only auth,functions,firestore,database,storage` — attendre `All emulators ready!`, laisser la fenêtre ouverte.
+4. **2ᵉ fenêtre** : `node demo-locale/outils.js seed` puis `node demo-locale/outils.js chauffe` (≈ 1 min, évite les échecs au premier appel).
+5. **Installer** : copier `Demo-passager.apk` et `Demo-chauffeur.apk` sur chaque téléphone (ou `adb install -r …`), accepter « sources inconnues », puis autoriser la **localisation** à l'ouverture. Les téléphones doivent être sur le **même Wi-Fi** que le PC.
+6. **Chauffeur** : « Se connecter » → numéro (ex. `70 00 00 01`) → « Recevoir le code » ; sur le PC `node demo-locale/outils.js codes` affiche le code à 6 chiffres → le saisir → remplir l'inscription (nom, véhicule, 3 photos).
+7. **Valider le chauffeur** (PC) : `node demo-locale/outils.js validate` → le téléphone passe seul à l'accueil → **« Passer en ligne »**.
+8. **Passager** : « Se connecter » → autre numéro (ex. `70 00 00 02`) → `node demo-locale/outils.js codes` → code → saisir son nom.
+9. **Course** : passager = destination → gamme → « Commander » ; chauffeur = « Accepter » (15 s) → « Je suis arrivé » → saisir le **code PIN affiché sur le téléphone passager** → « Terminer » (montant à encaisser) ; le passager note la course.
+10. **Tout arrêter** : Ctrl+C dans la fenêtre des émulateurs (sinon `cd backend/functions && npm run emulators:stop`), puis `Remove-NetFirewallRule -DisplayName "Yando démo émulateurs"`. Les données disparaissent.
+
+Les APK `Demo-*.apk` contiennent l'adresse du PC : si elle change, il faut **recompiler** (étape 4 plus bas).
+
 ## 0. Ce qu'il faut
 - Le PC et les 2 téléphones Android **sur le même Wi-Fi** (ou le PC en point d'accès, ou les téléphones sur le point d'accès du PC).
   Certains Wi-Fi (invités, écoles, hôtels) isolent les appareils entre eux : la démo ne marchera pas dessus.
@@ -64,6 +78,13 @@ Dans **une 2ᵉ fenêtre**, chargez les tarifs, la config et les repères (à re
 node demo-locale/outils.js seed
 ```
 Résultat attendu : `OK : 3 tarifs, config, 7 repères.`
+
+Puis **chargez les fonctions** (≈ 1 min) : les émulateurs ne les chargent qu'au premier appel, ce qui prend 5 à 20 s et peut
+échouer (« Connexion trop faible » dans l'app) sur un PC chargé. Faites-le **avant** de donner les téléphones :
+```
+node demo-locale/outils.js chauffe
+```
+Résultat attendu : `Fonctions chargées : la démo peut commencer.`
 
 *(Test rapide : sur un téléphone, ouvrez `http://192.168.1.36:9099` dans le navigateur — remplacez par l'IP du PC. « Ready » ou du texte = ça passe. Si ça ne charge pas : pare-feu, Wi-Fi isolé ou mauvaise IP.)*
 
