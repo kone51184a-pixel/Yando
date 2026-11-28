@@ -11,6 +11,11 @@ abstract interface class DriverRepository {
   /// À appeler après la validation par l'admin : recharge les droits
   /// (`getIdToken(true)`, voir docs/API.md).
   Future<void> refreshClaims();
+
+  /// Enregistre le token FCM dans `drivers/{uid}.fcmToken` (seul champ que les
+  /// règles laissent modifier une fois le dossier validé). Sans effet tant que
+  /// le dossier n'existe pas.
+  Future<void> saveFcmToken(String token);
 }
 
 /// Choix d'une photo (appareil photo ou galerie).

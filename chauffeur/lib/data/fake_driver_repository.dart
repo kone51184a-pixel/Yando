@@ -55,6 +55,12 @@ class FakeDriverRepository implements DriverRepository {
 
   @override
   Future<void> refreshClaims() async {}
+
+  /// Dernier token reçu (pour les tests).
+  String? savedToken;
+
+  @override
+  Future<void> saveFcmToken(String token) async => savedToken = token;
 }
 
 /// Choix de photo fictif : renvoie toujours une petite image.

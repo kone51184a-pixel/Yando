@@ -10,6 +10,8 @@ import 'earnings_repository.dart';
 import 'firebase/firebase_driver_repository.dart';
 import 'firebase/firebase_earnings_repository.dart';
 import 'firebase/firebase_presence_repository.dart';
+import 'firebase/firebase_push_service.dart';
+import 'push_service.dart';
 import 'firebase/firebase_ride_repository.dart';
 import 'location_service.dart';
 import 'presence_repository.dart';
@@ -28,6 +30,12 @@ final driverRepositoryProvider = Provider<DriverRepository>(
   (ref) => useFakeData
       ? FakeDriverRepository(approveAfter: const Duration(seconds: 6))
       : FirebaseDriverRepository(),
+);
+
+/// Notifications push : un plus, jamais indispensable (les offres sont lues
+/// dans Firestore).
+final pushServiceProvider = Provider<PushService>(
+  (ref) => useFakeData ? FakePushService() : FirebasePushService(),
 );
 
 final photoPickerProvider = Provider<PhotoPicker>(

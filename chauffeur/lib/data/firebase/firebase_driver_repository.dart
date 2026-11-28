@@ -94,6 +94,18 @@ class FirebaseDriverRepository implements DriverRepository {
   Future<void> refreshClaims() async {
     await _auth.currentUser?.getIdToken(true);
   }
+
+  @override
+  Future<void> saveFcmToken(String token) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+    try {
+      await _db.doc('drivers/$uid').update({'fcmToken': token});
+    } on FirebaseException catch (e) {
+      // Dossier pas encore créé : le token sera enregistré à l'inscription.
+      if (e.code != 'not-found') rethrow;
+    }
+  }
 }
 
 /// Appareil photo, image réduite pour rester sous les limites de Storage.
