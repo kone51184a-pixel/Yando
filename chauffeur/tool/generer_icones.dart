@@ -58,5 +58,26 @@ void main() {
     });
     // Premier plan adaptatif : « Y » seul, dans la zone sûre (66 %).
     await _png('assets/icon/icon_foreground.png', (c, s) => _y(c, s, s * 0.46));
+    // Icône de notification (barre d'état) : silhouette du « Y », une taille par densité.
+    const densities = {
+      'mdpi': 24,
+      'hdpi': 36,
+      'xhdpi': 48,
+      'xxhdpi': 72,
+      'xxxhdpi': 96,
+    };
+    for (final e in densities.entries) {
+      final px = e.value.toDouble();
+      final rec = ui.PictureRecorder();
+      final c = Canvas(rec);
+      _y(c, px, px * 0.95);
+      final img = await rec.endRecording().toImage(e.value, e.value);
+      final bytes = (await img.toByteData(format: ui.ImageByteFormat.png))!;
+      final dir = Directory('android/app/src/main/res/drawable-${e.key}')
+        ..createSync(recursive: true);
+      File(
+        '${dir.path}/ic_stat_yando.png',
+      ).writeAsBytesSync(bytes.buffer.asUint8List());
+    }
   });
 }

@@ -4,6 +4,10 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <!-- Android 13+ : afficher les notifications (offres de course) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Service de premier plan « En ligne » (position quand l'app est en arrière-plan). Android 14 : type location obligatoire. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <application
         android:label="Yando Chauffeur"
         android:name="${applicationName}"

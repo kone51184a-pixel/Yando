@@ -82,6 +82,11 @@ abstract final class S {
   static const onlineHint = 'Vous recevez les courses proches de vous.';
   static const goOnline = 'Passer en ligne';
   static const goOffline = 'Passer hors ligne';
+  // Notification permanente tant que le chauffeur est en ligne (service de premier plan)
+  static const fgTitle = 'En ligne';
+  static const fgText =
+      'Yando Chauffeur partage votre position pour vous proposer des courses.';
+  static const fgChannel = 'Chauffeur en ligne';
   static const problemPermission =
       'Autorisez la localisation de l’appareil pour passer en ligne.';
   static const problemGps =

@@ -1,6 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:geolocator/geolocator.dart';
+
+import '../core/strings.dart';
+import '../core/theme/theme.dart';
 
 import 'geo_point.dart';
 
@@ -53,12 +58,34 @@ class GeolocatorLocationService implements LocationService {
     return GeoPoint(p.latitude, p.longitude);
   }
 
+  /// Sur Android, le suivi tourne dans un **service de premier plan** avec la
+  /// notification « En ligne » : la position continue d'être envoyée quand le
+  /// chauffeur change d'application ou éteint l'écran. Le service ne démarre
+  /// que lorsqu'on s'abonne (passage en ligne, app visible : pas besoin de la
+  /// permission « position en arrière-plan ») et s'arrête à la désinscription.
   @override
   Stream<GeoPoint> watch() => Geolocator.getPositionStream(
-    locationSettings: const LocationSettings(
-      accuracy: LocationAccuracy.high,
-      distanceFilter: 50,
-    ),
+    locationSettings: defaultTargetPlatform == TargetPlatform.android
+        ? AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 50,
+            foregroundNotificationConfig: const ForegroundNotificationConfig(
+              notificationTitle: S.fgTitle,
+              notificationText: S.fgText,
+              notificationChannelName: S.fgChannel,
+              notificationIcon: AndroidResource(
+                name: 'ic_stat_yando',
+                defType: 'drawable',
+              ),
+              enableWakeLock: true,
+              setOngoing: true,
+              color: AppColors.orange,
+            ),
+          )
+        : const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 50,
+          ),
   ).map((p) => GeoPoint(p.latitude, p.longitude));
 }
 
