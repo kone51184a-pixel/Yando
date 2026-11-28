@@ -8,14 +8,20 @@ import 'models.dart';
 /// Dossier fictif : l'inscription crée un dossier « en attente ».
 /// [approveAfter] : le valide tout seul (démonstration).
 class FakeDriverRepository implements DriverRepository {
-  FakeDriverRepository({this.approveAfter});
+  FakeDriverRepository({this.approveAfter, this.commissionDueOnApproval = 0});
 
   final Duration? approveAfter;
+
+  /// Commission à reverser affichée une fois le dossier validé (démonstration).
+  final int commissionDueOnApproval;
   final _controller = StreamController<DriverAccount?>.broadcast();
   DriverAccount? _account;
 
   /// Dernier formulaire reçu (pour les tests).
   DriverRegistration? lastRegistration;
+
+  /// Dossier actuel (démonstration : pour y ajouter une course en cours).
+  DriverAccount? get account => _account;
 
   void emit(DriverAccount? a) {
     _account = a;
@@ -47,6 +53,7 @@ class FakeDriverRepository implements DriverRepository {
             status: DriverStatus.approved,
             name: r.name,
             vehicleClass: r.vehicleClass,
+            commissionDue: commissionDueOnApproval,
           ),
         );
       });

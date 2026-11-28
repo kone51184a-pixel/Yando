@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data_mode.dart';
+import 'demo_world.dart';
 import 'driver_repository.dart';
 import 'fake_auth_repository.dart';
 import 'fake_driver_repository.dart';
@@ -25,10 +26,14 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => useFakeData ? FakeAuthRepository() : FirebaseAuthRepository(),
 );
 
+/// Démonstration (aucun Firebase) : un seul « monde » fictif relie dossier, mise en
+/// ligne, offres, course et gains (voir demo_world.dart).
+final demoWorldProvider = Provider<DemoWorld>((ref) => DemoWorld());
+
 final driverRepositoryProvider = Provider<DriverRepository>(
   // En démonstration, le dossier est validé tout seul après quelques secondes.
   (ref) => useFakeData
-      ? FakeDriverRepository(approveAfter: const Duration(seconds: 6))
+      ? ref.watch(demoWorldProvider).driver
       : FirebaseDriverRepository(),
 );
 
@@ -56,12 +61,15 @@ final locationServiceProvider = Provider<LocationService>(
 );
 
 final presenceRepositoryProvider = Provider<PresenceRepository>(
-  (ref) =>
-      useFakeData ? FakePresenceRepository() : FirebasePresenceRepository(),
+  (ref) => useFakeData
+      ? ref.watch(demoWorldProvider).presence
+      : FirebasePresenceRepository(),
 );
 
 final rideRepositoryProvider = Provider<RideRepository>(
-  (ref) => useFakeData ? FakeRideRepository() : FirebaseRideRepository(),
+  (ref) => useFakeData
+      ? ref.watch(demoWorldProvider).rides
+      : FirebaseRideRepository(),
 );
 
 /// La proposition de course en cours pour ce chauffeur.
@@ -76,8 +84,9 @@ final driverRideProvider = StreamProvider.autoDispose
     );
 
 final earningsRepositoryProvider = Provider<EarningsRepository>(
-  (ref) =>
-      useFakeData ? FakeEarningsRepository() : FirebaseEarningsRepository(),
+  (ref) => useFakeData
+      ? ref.watch(demoWorldProvider).earnings
+      : FirebaseEarningsRepository(),
 );
 
 final todayStatsProvider = StreamProvider.autoDispose<DayStats>(

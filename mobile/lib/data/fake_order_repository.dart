@@ -12,7 +12,7 @@ import 'ride_models.dart';
 class FakeOrderRepository implements OrderRepository {
   FakeOrderRepository({
     this.autoAdvance = true,
-    this.step = const Duration(seconds: 4),
+    this.step = const Duration(seconds: 7),
   });
 
   final bool autoAdvance;
