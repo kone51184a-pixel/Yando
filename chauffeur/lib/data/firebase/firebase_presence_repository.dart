@@ -3,13 +3,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 
 import '../geo_point.dart';
+import 'firebase_instances.dart';
 import '../models.dart';
 import '../presence_repository.dart';
 
 class FirebasePresenceRepository implements PresenceRepository {
   FirebasePresenceRepository({FirebaseAuth? auth, FirebaseDatabase? database})
     : _auth = auth ?? FirebaseAuth.instance,
-      _rtdb = database ?? FirebaseDatabase.instance;
+      _rtdb = database ?? realtimeDb;
 
   final FirebaseAuth _auth;
   final FirebaseDatabase _rtdb;

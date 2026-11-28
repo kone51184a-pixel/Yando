@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-vtc-bamako"
+    "default": "yando-express",
+    "demo": "demo-vtc-bamako"
   }
 }

@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
 
 import '../geo_point.dart';
 import '../models.dart';
@@ -148,11 +147,8 @@ class FirebaseOrderRepository implements OrderRepository {
       .map((s) => s.data()?['pin'] as String?);
 
   @override
-  Stream<GeoPoint?> watchDriverLocation(String driverId) => FirebaseDatabase
-      .instance
-      .ref('driverLocations/$driverId')
-      .onValue
-      .map((event) {
+  Stream<GeoPoint?> watchDriverLocation(String driverId) =>
+      realtimeDb.ref('driverLocations/$driverId').onValue.map((event) {
         final v = event.snapshot.value;
         if (v is! Map || v['online'] == false) return null;
         final lat = v['lat'];
