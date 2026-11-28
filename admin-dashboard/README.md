@@ -1,37 +1,20 @@
-# Tableau de bord administrateur — Yando
+# Yando Express — tableau de bord admin
 
-Site web React (Vite + TypeScript) pour superviser l'application à Bamako.
+Site web (React + Vite) pour l'administration : valider les chauffeurs, débloquer les courses, suivre les commissions, régler les tarifs.
 
-| Page | Contenu |
-|---|---|
-| Tableau de bord | Chiffres du jour : courses, chiffre d'affaires, commission, attente moyenne, annulations |
-| Carte en direct | Chauffeurs en ligne (couleur = gamme) et courses en cours, en temps réel |
-| Chauffeurs | Validation : documents, véhicule, valider / refuser / suspendre |
-| Courses | Historique, détail du prix, paiement, chronologie, avis |
-| Tarifs | Prix par gamme, majoration (1,0 à 2,5), commission, frais et délais |
-| Codes promo | Création, suivi des utilisations, désactivation |
-| Problèmes | Signalements, courses annulées, courses sans chauffeur |
+## Lancer en local avec les émulateurs
+1. Terminal 1, dans `backend/functions` : `npm run serve` (émulateurs Firebase).
+2. Créer un compte admin : dans l'interface des émulateurs (http://127.0.0.1:4000, onglet Authentication), ajouter un utilisateur e-mail + mot de passe, noter son uid, puis dans `backend/functions` :
+   `set FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` puis `npm run set-admin -- <uid>`
+3. Terminal 2, dans `admin-dashboard` : `npm install`, copier `.env.example` en `.env`, mettre `VITE_USE_EMULATOR=true`, puis `npm run dev`.
+4. Ouvrir l'adresse affichée (http://localhost:5173) et se connecter.
 
-## Lancer en local (avec les émulateurs)
+## Avec le vrai projet Firebase
+Remplir `.env` avec les valeurs de la console Firebase (application Web), `VITE_USE_EMULATOR=false`, `npm run build`, puis héberger le dossier `dist/` (Firebase Hosting ou Cloudflare Pages).
+Seuls les comptes qui ont le droit `admin` (npm run set-admin) peuvent entrer : les règles de sécurité refusent tout le reste.
 
-1. Lancer les émulateurs et le seed (voir le README à la racine).
-2. Créer un compte e-mail / mot de passe dans http://127.0.0.1:4000 → Authentication → Add user.
-3. Lui donner le rôle admin (copier son UID) :
-   ```bash
-   cd backend/functions
-   npm run set-admin -- <UID>
-   ```
-   Sous Windows (PowerShell) : `$env:FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"; npm run set-admin -- <UID>`
-4. Lancer le site :
-   ```bash
-   cd admin-dashboard
-   npm install
-   npm run dev
-   ```
-   Ouvrir http://localhost:5173 et se connecter.
-
-Pour voir des chauffeurs sur la carte : `npm run fake-driver` dans `backend/functions`.
-
-## Production
-
-Copier `.env.example` en `.env.local`, mettre `VITE_USE_EMULATORS=false` et la configuration web du projet Firebase, puis `npm run build`. Le dossier `dist/` peut être publié avec Firebase Hosting.
+## Pages
+- **Chauffeurs** : dossiers à valider (documents consultables), demandes de changement de profil, suspension / réactivation.
+- **Courses** : courses actives (terminer ou annuler une course bloquée), courses signalées à vérifier, historique.
+- **Argent** : commissions dues par les chauffeurs (enregistrer un versement), paiements Mobile Money à confirmer à la main.
+- **Réglages** : commission, frais d'annulation, rayon de recherche, Mobile Money on/off, tarifs des 3 gammes.
