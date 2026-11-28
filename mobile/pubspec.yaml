@@ -24,6 +24,7 @@ dependencies:
   latlong2: ^0.10.1
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -32,3 +33,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/
+
+# Icônes : flutter pub run flutter_launcher_icons (sources dans assets/icon, générées par tool/generer_icones.dart)
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/icon.png
+  adaptive_icon_background: "#FF6B00"
+  adaptive_icon_foreground: assets/icon/icon_foreground.png
