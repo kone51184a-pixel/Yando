@@ -11,6 +11,12 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.admin == true; }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    // Un lien de photo doit être une adresse web (http/https) : jamais "javascript:" ni "data:"
+    // (le tableau de bord admin ouvre ce lien, un lien piégé s'exécuterait avec les droits de l'admin).
+    function safePhoto(d) {
+      return !('photoUrl' in d) || d.photoUrl == null
+        || (d.photoUrl is string && d.photoUrl.size() <= 500 && d.photoUrl.matches('https?://.*'));
+    }
 
     // ---------- Passagers ----------
     match /users/{uid} {
@@ -32,6 +38,7 @@ service cloud.firestore {
       allow create: if isSelf(uid)
         && request.resource.data.status == 'pending'
         && request.resource.data.vehicleClass in ['moto', 'standard', 'confort']
+        && safePhoto(request.resource.data)
         && request.resource.data.keys().hasOnly(['name', 'phone', 'photoUrl', 'vehicleClass', 'vehicle',
                                                  'documents', 'fcmToken', 'status', 'createdAt']);
       // Chauffeur en attente de validation : il peut corriger son dossier.
@@ -41,6 +48,7 @@ service cloud.firestore {
       allow update: if isSelf(uid)
         && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcmToken'])
             || (resource.data.status == 'pending'
+                && safePhoto(request.resource.data)
                 && request.resource.data.diff(resource.data).affectedKeys()
                      .hasOnly(['name', 'photoUrl', 'fcmToken', 'documents', 'vehicle'])));
       allow delete: if false; // suppression via la fonction deleteAccount

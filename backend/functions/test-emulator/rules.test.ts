@@ -235,6 +235,15 @@ describe("Profil chauffeur : champs verrouillés après validation", () => {
     await assertSucceeds(updateDoc(doc(otherDriver(), `drivers/${OTHER_DRIVER}`), { vehicle: { model: "Dacia", color: "blanc", plate: "AB123" } }));
     await assertFails(updateDoc(doc(otherDriver(), `drivers/${OTHER_DRIVER}`), { status: "approved" }));
   });
+  test("un lien de photo piégé (javascript:, data:) est refusé", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `drivers/${OTHER_DRIVER}`), { name: "Ibrahim", status: "pending" });
+    });
+    await assertFails(updateDoc(doc(otherDriver(), `drivers/${OTHER_DRIVER}`), { photoUrl: "javascript:alert(1)" }));
+    await assertFails(updateDoc(doc(otherDriver(), `drivers/${OTHER_DRIVER}`), { photoUrl: "data:text/html,<script>alert(1)</script>" }));
+    await assertSucceeds(updateDoc(doc(otherDriver(), `drivers/${OTHER_DRIVER}`), { photoUrl: "https://firebasestorage.googleapis.com/v0/b/x/o/p.jpg" }));
+    await assertFails(setDoc(doc(env.authenticatedContext("nouveau2").firestore(), "drivers/nouveau2"), { name: "X", status: "pending", vehicleClass: "moto", photoUrl: "javascript:alert(1)" }));
+  });
   test("un passager ne peut ni se donner de frais ni mettre un nom énorme", async () => {
     await assertFails(updateDoc(doc(passenger(), `users/${PASSENGER}`), { pendingFees: -5000 }));
     await assertFails(updateDoc(doc(passenger(), `users/${PASSENGER}`), { name: "x".repeat(500) }));
