@@ -83,7 +83,7 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> deleteAccount() async {
     try {
-      await functions.httpsCallable('deleteAccount').call({'confirm': true});
+      await callable('deleteAccount').call({'confirm': true});
     } on FirebaseFunctionsException catch (e) {
       // Course en cours, ou commission à régler : message du serveur en français.
       if (e.code == 'failed-precondition') {

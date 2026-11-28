@@ -148,10 +148,14 @@ class FirebasePricingRepository implements PricingRepository {
     required double dropoffLat,
     required double dropoffLng,
   }) async {
-    final res = await functions.httpsCallable('estimatePrice').call({
-      'pickup': {'lat': pickupLat, 'lng': pickupLng},
-      'dropoff': {'lat': dropoffLat, 'lng': dropoffLng},
-    });
+    final res =
+        await callable(
+          'estimatePrice',
+          timeout: const Duration(seconds: 15),
+        ).call({
+          'pickup': {'lat': pickupLat, 'lng': pickupLng},
+          'dropoff': {'lat': dropoffLat, 'lng': dropoffLng},
+        });
     final data = Map<String, dynamic>.from(res.data as Map);
     final prices = <RideCategory, int>{};
     for (final e in (data['estimates'] as List? ?? const [])) {

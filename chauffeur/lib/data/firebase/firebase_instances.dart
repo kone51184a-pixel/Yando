@@ -24,3 +24,15 @@ FirebaseDatabase get realtimeDb => useFirebaseEmulator
         app: Firebase.app(),
         databaseURL: realtimeDatabaseUrl,
       );
+
+/// Appel d'une fonction serveur avec un **délai maximum** : sur un réseau faible
+/// l'écran ne tourne pas indéfiniment (le SDK attend 70 s par défaut), il affiche
+/// l'erreur réseau et propose de réessayer. 30 s pour les actions (le démarrage à
+/// froid d'une fonction peut prendre ~20 s), 15 s pour un simple calcul de prix.
+HttpsCallable callable(
+  String name, {
+  Duration timeout = const Duration(seconds: 30),
+}) => functions.httpsCallable(
+  name,
+  options: HttpsCallableOptions(timeout: timeout),
+);

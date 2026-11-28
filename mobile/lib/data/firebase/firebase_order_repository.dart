@@ -82,7 +82,7 @@ class FirebaseOrderRepository implements OrderRepository {
     required RideCategory category,
   }) async {
     try {
-      final res = await functions.httpsCallable('createRide').call({
+      final res = await callable('createRide').call({
         'pickup': pickup.toMap(),
         'dropoff': dropoff.toMap(),
         'vehicleClass': vehicleClassOf(category),
@@ -172,10 +172,7 @@ class FirebaseOrderRepository implements OrderRepository {
   @override
   Future<void> rateRide(String rideId, int stars) async {
     try {
-      await functions.httpsCallable('rateRide').call({
-        'rideId': rideId,
-        'stars': stars,
-      });
+      await callable('rateRide').call({'rideId': rideId, 'stars': stars});
     } on FirebaseFunctionsException catch (e) {
       // « Course déjà notée » : le résultat voulu est atteint.
       if (e.code != 'already-exists') rethrow;
@@ -184,10 +181,9 @@ class FirebaseOrderRepository implements OrderRepository {
 
   @override
   Future<int> cancelRide(String rideId, {String? reason}) async {
-    final res = await functions.httpsCallable('cancelRide').call({
-      'rideId': rideId,
-      'reason': ?reason,
-    });
+    final res = await callable(
+      'cancelRide',
+    ).call({'rideId': rideId, 'reason': ?reason});
     final d = Map<String, dynamic>.from(res.data as Map);
     return _int(d['cancellationFee']);
   }
